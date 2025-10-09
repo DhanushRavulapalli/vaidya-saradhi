@@ -8,7 +8,6 @@ import {
   HeartPulse,
   Info,
   Stethoscope,
-  Wallet,
 } from "lucide-react";
 
 import {
@@ -26,7 +25,6 @@ const menuItems = [
   { href: "/", label: "AI Assistant", icon: Bot },
   { href: "/diagnostics", label: "Diagnostic Tests", icon: FlaskConical },
   { href: "/consultation", label: "Consult a Doctor", icon: Stethoscope },
-  { href: "/wallet", label: "Health Wallet", icon: Wallet },
   { href: "/records", label: "Health Records", icon: FileText },
   { href: "/about", label: "About Us", icon: Info },
 ];
@@ -46,18 +44,16 @@ export function AppSidebar() {
         <SidebarMenu>
           {menuItems.map((item) => (
             <SidebarMenuItem key={item.href}>
-              <Link href={item.href} passHref>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname === item.href}
-                  tooltip={item.label}
-                >
-                  <Link href={item.href}>
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </Link>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === item.href}
+                tooltip={item.label}
+              >
+                <Link href={item.href}>
+                  <item.icon />
+                  <span>{item.label}</span>
+                </Link>
+              </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
         </SidebarMenu>

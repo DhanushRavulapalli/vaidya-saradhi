@@ -23,7 +23,6 @@ const pageTitles: { [key: string]: string } = {
   "/": "AI Health Assistant",
   "/diagnostics": "Diagnostic Tests",
   "/consultation": "Doctor Consultation",
-  "/wallet": "Health Credit Wallet",
   "/records": "My Health Records",
   "/about": "About & Partners",
 };
