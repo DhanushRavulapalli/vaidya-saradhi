@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "skinRash",
+      "description": "A photo of a skin rash.",
+      "imageUrl": "https://picsum.photos/seed/rash/400/400",
+      "imageHint": "skin rash"
+    },
+    {
+      "id": "urineStrip",
+      "description": "A photo of a urine test strip.",
+      "imageUrl": "https://picsum.photos/seed/urine/600/300",
+      "imageHint": "test strip"
+    },
+    {
+      "id": "userAvatar",
+      "description": "A user's avatar.",
+      "imageUrl": "https://picsum.photos/seed/user/40/40",
+      "imageHint": "portrait"
+    }
+  ]
 }
