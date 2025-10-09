@@ -35,17 +35,13 @@ const prompt = ai.definePrompt({
   name: 'imageBasedSkinConditionAnalysisPrompt',
   input: {schema: ImageBasedSkinConditionAnalysisInputSchema},
   output: {schema: ImageBasedSkinConditionAnalysisOutputSchema},
-  prompt: `You are a dermatologist specializing in diagnosing skin conditions based on images.
-
-You will analyze the provided image of a skin rash and provide a preliminary diagnosis and a confidence score (0-1).
-
-Analyze the following image:
-{{media url=photoDataUri}}
-
-Respond with the diagnosis and the confidence score.
-
-Diagnosis: {{diagnosis}}
-Confidence Score: {{confidenceScore}}`,
+  prompt: `You are a dermatologist specializing in diagnosing skin conditions from images.
+  Analyze the provided image of a skin rash.
+  Provide a preliminary diagnosis and a confidence score between 0 and 1.
+  
+  Image: {{media url=photoDataUri}}
+  
+  Output the diagnosis and confidence score in JSON format.`,
 });
 
 const imageBasedSkinConditionAnalysisFlow = ai.defineFlow(
