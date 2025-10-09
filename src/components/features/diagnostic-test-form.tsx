@@ -33,6 +33,7 @@ export function DiagnosticTestForm() {
       testType: '',
       testImage: '',
     },
+    mode: 'onChange',
   });
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -42,7 +43,7 @@ export function DiagnosticTestForm() {
       reader.onloadend = () => {
         const dataUri = reader.result as string;
         setPreview(dataUri);
-        form.setValue('testImage', dataUri);
+        form.setValue('testImage', dataUri, { shouldValidate: true });
       };
       reader.readAsDataURL(file);
     }
