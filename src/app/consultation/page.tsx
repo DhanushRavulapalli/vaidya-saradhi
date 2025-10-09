@@ -11,7 +11,7 @@ const mockSummary = "Patient reported symptoms of persistent cough and mild feve
 
 export default function ConsultationPage() {
     // Replace with the actual doctor's WhatsApp number
-    const doctorWhatsAppNumber = "919876543210";
+    const doctorWhatsAppNumber = "7287979868";
     const whatsappCallLink = `https://wa.me/${doctorWhatsAppNumber}`;
 
     return (
