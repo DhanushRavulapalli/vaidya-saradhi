@@ -1,53 +1,70 @@
 'use client';
 import {
+  Activity,
+  Bot,
+  FileText,
+  FlaskConical,
+  Heart,
+  Info,
   Languages,
   LogOut,
   Moon,
   Settings,
+  Stethoscope,
   Sun,
   User,
 } from "lucide-react";
 import { useTheme } from "next-themes";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
   DropdownMenuPortal,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
   DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { SidebarTrigger } from "@/components/ui/sidebar";
-import { usePathname } from "next/navigation";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
-const pageTitles: { [key: string]: string } = {
-  "/": "AI Health Assistant",
-  "/diagnostics": "Diagnostic Tests",
-  "/consultation": "Doctor Consultation",
-  "/records": "My Health Records",
-  "/activity": "Your Activity",
-  "/about": "About & Partners",
-};
-
+const menuItems = [
+  { href: "/", label: "AI Assistant", icon: Bot },
+  { href: "/diagnostics", label: "Diagnostic Tests", icon: FlaskConical },
+  { href: "/consultation", label: "Consult a Doctor", icon: Stethoscope },
+  { href: "/records", label: "Health Records", icon: FileText },
+  { href: "/activity", label: "Activity", icon: Activity },
+  { href: "/about", label: "About Us", icon: Info },
+];
 
 export function AppHeader() {
   const pathname = usePathname();
-  const title = pageTitles[pathname] || "Dashboard";
-  const { setTheme } = useTheme()
+  const { setTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm lg:px-6">
-      <div className="md:hidden">
-        <SidebarTrigger />
-      </div>
-
-      <h1 className="text-lg font-semibold md:text-xl">{title}</h1>
+    <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm lg:px-6">
+      <Link href="/" className="flex items-center gap-2 font-bold">
+        <Heart className="h-6 w-6 text-primary" />
+        <span className="text-xl">Seva AI</span>
+      </Link>
+      <nav className="ml-auto flex items-center gap-4 sm:gap-6">
+        {menuItems.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={`text-sm font-medium transition-colors hover:text-primary ${
+              pathname === item.href ? "" : "text-muted-foreground"
+            }`}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
 
       <div className="ml-auto flex items-center gap-4">
         <DropdownMenu>
