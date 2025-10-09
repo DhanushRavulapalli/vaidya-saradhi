@@ -18,6 +18,7 @@ const VoiceBasedAISymptomTriageInputSchema = z.object({
       "A voice recording of the user describing their symptoms, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'." 
     ),
   language: z.string().describe('The language the user is speaking.'),
+  transcribedText: z.string().optional().describe('The transcribed text of the audio recording. This can be used to aid the analysis.'),
 });
 export type VoiceBasedAISymptomTriageInput = z.infer<typeof VoiceBasedAISymptomTriageInputSchema>;
 
@@ -65,6 +66,9 @@ const prompt = ai.definePrompt({
 
   Here is the voice recording of the user:
   {{media url=voiceDataUri}}
+
+  Here is a transcription of the audio, which may be helpful:
+  {{{transcribedText}}}
 
   The user is speaking in: {{language}}
 

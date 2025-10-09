@@ -1,5 +1,5 @@
 'use client';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { Mic, Pause, Loader2, Sparkles, Languages } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,6 +14,7 @@ export function VoiceTriage() {
   const [isLoading, setIsLoading] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<VoiceBasedAISymptomTriageOutput | null>(null);
   const [audioDataUri, setAudioDataUri] = useState<string | null>(null);
+  const [transcribedText, setTranscribedText] = useState<string>('');
   const [language, setLanguage] = useState('en-US'); 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -47,9 +48,30 @@ export function VoiceTriage() {
     if (stream) {
       setIsRecording(true);
       setAudioDataUri(null);
+      setTranscribedText('');
       audioChunksRef.current = [];
+      
       const mediaRecorder = new MediaRecorder(stream);
       mediaRecorderRef.current = mediaRecorder;
+
+      const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      recognition.lang = language;
+      recognition.interimResults = true;
+      
+      recognition.onresult = (event) => {
+        let interimTranscript = '';
+        let finalTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript;
+          } else {
+            interimTranscript += event.results[i][0].transcript;
+          }
+        }
+        setTranscribedText(finalTranscript + interimTranscript);
+      };
+      
+      recognition.start();
 
       mediaRecorder.ondataavailable = (event) => {
         if (event.data.size > 0) {
@@ -58,6 +80,7 @@ export function VoiceTriage() {
       };
 
       mediaRecorder.onstop = () => {
+        recognition.stop();
         const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
         const reader = new FileReader();
         reader.onloadend = () => {
@@ -100,6 +123,7 @@ export function VoiceTriage() {
       const result = await voiceBasedAISymptomTriage({
         voiceDataUri: audioDataUri,
         language: language,
+        transcribedText,
       });
       setAnalysisResult(result);
     } catch (error) {
@@ -119,6 +143,7 @@ export function VoiceTriage() {
     setIsRecording(false);
     setIsLoading(false);
     setAudioDataUri(null);
+    setTranscribedText('');
   };
 
   if (analysisResult) {
@@ -162,6 +187,11 @@ export function VoiceTriage() {
         <Button size="icon" className="h-20 w-20 rounded-full" variant={isRecording ? 'destructive' : 'default'} onClick={handleToggleRecording}>
           {isRecording ? <Pause className="h-8 w-8" /> : <Mic className="h-8 w-8" />}
         </Button>
+        {transcribedText && (
+          <div className="w-full p-3 border rounded-md bg-muted text-muted-foreground">
+            {transcribedText}
+          </div>
+        )}
         <Button onClick={handleAnalyze} className="w-full" disabled={isLoading || isRecording || !audioDataUri}>
           {isLoading ? <Loader2 className="animate-spin" /> : <Sparkles />}
           Analyze Voice
