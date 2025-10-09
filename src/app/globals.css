@@ -64,14 +64,14 @@
     --muted: 224 71% 12%;
     --muted-foreground: 48 67% 80%;
 
-    --accent: 122 39% 49%;
-    --accent-foreground: 48 100% 98%;
+    --accent: 0 0% 100%;
+    --accent-foreground: 224 71% 4%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
 
     --border: 224 71% 12%;
-    --input: 224 71% 12%;
+    --input: 224_71%_12%;
     --ring: 45 100% 51%;
 
     /* Sidebar specific theme */
