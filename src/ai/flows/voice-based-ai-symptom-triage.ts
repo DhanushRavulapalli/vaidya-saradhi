@@ -88,17 +88,9 @@ const voiceBasedAISymptomTriageFlow = ai.defineFlow(
   async (input) => {
     let response = await prompt(input);
 
-    while (true) {
-      const toolRequest = response.toolRequest();
-      if (!toolRequest) {
-        // If there's no tool request, the model has finished and we expect the final output.
-        break;
-      }
-      
-      const toolResponse = await toolRequest.run();
-
-      // Send the tool's response back to the model to continue the conversation.
-      response = await toolRequest.next(toolResponse);
+    while (response.toolRequest()) {
+      const toolResponse = await response.runTool();
+      response = await response.next(toolResponse);
     }
     
     const output = response.output();
