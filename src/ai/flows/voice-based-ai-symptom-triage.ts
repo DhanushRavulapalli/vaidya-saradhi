@@ -15,7 +15,7 @@ const VoiceBasedAISymptomTriageInputSchema = z.object({
   voiceDataUri: z
     .string()
     .describe(
-      'A voice recording of the user describing their symptoms, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.' 
+      "A voice recording of the user describing their symptoms, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'." 
     ),
   language: z.string().describe('The language the user is speaking.'),
 });
@@ -32,17 +32,18 @@ export type VoiceBasedAISymptomTriageOutput = z.infer<typeof VoiceBasedAISymptom
 
 const askFollowUpQuestionsTool = ai.defineTool({
   name: 'askFollowUpQuestions',
-  description: 'Ask follow-up questions to the user to gather more information about their symptoms.',
+  description: 'Ask follow-up questions to the user to gather more information about their symptoms. Only use this if the initial information is insufficient for a diagnosis.',
   inputSchema: z.object({
     question: z.string().describe('The follow-up question to ask the user.'),
   }),
-  outputSchema: z.string().describe('The user\'s answer to the follow-up question.'),
+  outputSchema: z.string().describe("The user's answer to the follow-up question."),
 }, async (input) => {
   // This is a placeholder implementation.
   // In a real application, this would involve interacting with the user interface
   // to ask the question and get the user's response.
-  console.log(`Follow-up question: ${input.question}`);
-  return ""; // Assume no answer for now
+  console.log(`AI is asking: ${input.question}`);
+  // We'll return a placeholder answer for now.
+  return "I'm not sure, but I also have a headache."; 
 });
 
 export async function voiceBasedAISymptomTriage(input: VoiceBasedAISymptomTriageInput): Promise<VoiceBasedAISymptomTriageOutput> {
@@ -68,8 +69,9 @@ const prompt = ai.definePrompt({
   The user is speaking in: {{language}}
 
   Important:
-  - If the information from the voice recording is not sufficient, use the askFollowUpQuestions tool to request more information.
-  - Provide the output in a JSON format.
+  - If the information from the voice recording is not sufficient to make a confident diagnosis, use the askFollowUpQuestions tool to request more information. Ask one question at a time.
+  - After getting the user's answer, re-evaluate if you have enough information. If not, you can ask another follow-up question.
+  - Once you have sufficient information, provide the final output in the required JSON format.
   `,
 });
 
@@ -79,8 +81,26 @@ const voiceBasedAISymptomTriageFlow = ai.defineFlow(
     inputSchema: VoiceBasedAISymptomTriageInputSchema,
     outputSchema: VoiceBasedAISymptomTriageOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
+  async (input) => {
+    let response = await prompt(input);
+
+    while (true) {
+      const toolRequest = response.toolRequest();
+      if (!toolRequest) {
+        // If there's no tool request, the model has finished and we expect the final output.
+        break;
+      }
+      
+      const toolResponse = await toolRequest.run();
+
+      // Send the tool's response back to the model to continue the conversation.
+      response = await toolRequest.next(toolResponse);
+    }
+    
+    const output = response.output();
+    if (!output) {
+      throw new Error("Flow finished without generating a valid output.");
+    }
+    return output;
   }
 );
