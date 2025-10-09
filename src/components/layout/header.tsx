@@ -49,7 +49,7 @@ export function AppHeader() {
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm lg:px-6">
       <Link href="/" className="flex items-center gap-2 font-bold">
-        <Image src="/logo.png" alt="Seva AI Logo" width={24} height={24} className="text-primary" />
+        <Image src="https://picsum.photos/seed/logo/24/24" alt="Seva AI Logo" width={24} height={24} className="text-primary" />
         <span className="text-xl">Seva AI</span>
       </Link>
       <nav className="ml-auto flex items-center gap-4 sm:gap-6">

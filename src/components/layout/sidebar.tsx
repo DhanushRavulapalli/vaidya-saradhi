@@ -10,6 +10,7 @@ import {
   Stethoscope,
   Heart,
 } from "lucide-react";
+import Image from "next/image";
 
 import {
   SidebarContent,
@@ -38,7 +39,7 @@ export function AppSidebar() {
     <>
       <SidebarHeader>
         <div className="flex items-center gap-2">
-          <Heart className="w-8 h-8 text-primary" />
+          <Image src="https://picsum.photos/seed/logo/32/32" alt="Seva AI Logo" width={32} height={32} className="text-primary" />
           <h1 className="text-xl font-bold font-headline">Seva AI</h1>
         </div>
       </SidebarHeader>
@@ -46,16 +47,15 @@ export function AppSidebar() {
         <SidebarMenu>
           {menuItems.map((item) => (
             <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname === item.href}
-                tooltip={item.label}
-              >
-                <Link href={item.href}>
+              <Link href={item.href}>
+                <SidebarMenuButton
+                  isActive={pathname === item.href}
+                  tooltip={item.label}
+                >
                   <item.icon />
                   <span>{item.label}</span>
-                </Link>
-              </SidebarMenuButton>
+                </SidebarMenuButton>
+              </Link>
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
