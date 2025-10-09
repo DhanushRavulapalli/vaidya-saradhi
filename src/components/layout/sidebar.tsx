@@ -2,12 +2,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Activity,
   Bot,
   FileText,
   FlaskConical,
-  HeartPulse,
   Info,
   Stethoscope,
+  Heart,
 } from "lucide-react";
 
 import {
@@ -26,6 +27,7 @@ const menuItems = [
   { href: "/diagnostics", label: "Diagnostic Tests", icon: FlaskConical },
   { href: "/consultation", label: "Consult a Doctor", icon: Stethoscope },
   { href: "/records", label: "Health Records", icon: FileText },
+  { href: "/activity", label: "Activity", icon: Activity },
   { href: "/about", label: "About Us", icon: Info },
 ];
 
@@ -36,7 +38,7 @@ export function AppSidebar() {
     <>
       <SidebarHeader>
         <div className="flex items-center gap-2">
-          <HeartPulse className="w-8 h-8 text-primary" />
+          <Heart className="w-8 h-8 text-primary" />
           <h1 className="text-xl font-bold font-headline">Seva AI</h1>
         </div>
       </SidebarHeader>

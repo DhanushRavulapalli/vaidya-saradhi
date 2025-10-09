@@ -24,6 +24,7 @@ const pageTitles: { [key: string]: string } = {
   "/diagnostics": "Diagnostic Tests",
   "/consultation": "Doctor Consultation",
   "/records": "My Health Records",
+  "/activity": "Your Activity",
   "/about": "About & Partners",
 };
 
