@@ -1,12 +1,19 @@
+
+'use client';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Stethoscope, Video, Phone, MessageSquare } from "lucide-react";
+import Link from "next/link";
 
 const mockSummary = "Patient reported symptoms of persistent cough and mild fever for 3 days. Preliminary AI analysis suggests a Common Cold with 85% confidence. No visual abnormalities were reported. Patient has no known allergies or prior serious conditions.";
 
 export default function ConsultationPage() {
+    // Replace with the actual doctor's WhatsApp number
+    const doctorWhatsAppNumber = "919876543210";
+    const whatsappCallLink = `https://wa.me/${doctorWhatsAppNumber}`;
+
     return (
         <div className="grid gap-6 md:grid-cols-2">
             <Card>
@@ -41,13 +48,15 @@ export default function ConsultationPage() {
                     <CardDescription>Once a doctor is available, you can start the call.</CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-4">
-                    <Button variant="outline" size="lg" className="justify-start h-16">
-                        <Video className="mr-4 text-primary" />
-                        <div className="text-left">
-                            <p className="font-semibold">Video Call</p>
-                            <p className="text-xs text-muted-foreground">Best for visual diagnosis</p>
-                        </div>
-                    </Button>
+                    <Link href={whatsappCallLink} target="_blank" rel="noopener noreferrer">
+                        <Button variant="outline" size="lg" className="w-full justify-start h-16">
+                            <Video className="mr-4 text-primary" />
+                            <div className="text-left">
+                                <p className="font-semibold">Video Call</p>
+                                <p className="text-xs text-muted-foreground">Best for visual diagnosis</p>
+                            </div>
+                        </Button>
+                    </Link>
                     <Button variant="outline" size="lg" className="justify-start h-16">
                         <Phone className="mr-4 text-primary" />
                         <div className="text-left">
