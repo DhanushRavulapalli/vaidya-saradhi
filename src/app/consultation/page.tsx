@@ -13,6 +13,7 @@ export default function ConsultationPage() {
     // Replace with the actual doctor's WhatsApp number
     const doctorWhatsAppNumber = "7287979868";
     const whatsappLink = `https://wa.me/${doctorWhatsAppNumber}`;
+    const voiceCallLink = `tel:${doctorWhatsAppNumber}`;
 
     return (
         <div className="grid gap-6 md:grid-cols-2">
@@ -57,13 +58,15 @@ export default function ConsultationPage() {
                             </div>
                         </Button>
                     </Link>
-                    <Button variant="outline" size="lg" className="justify-start h-16">
-                        <Phone className="mr-4 text-primary" />
-                        <div className="text-left">
-                            <p className="font-semibold">Voice Call</p>
-                            <p className="text-xs text-muted-foreground">Works on low bandwidth</p>
-                        </div>
-                    </Button>
+                    <Link href={voiceCallLink}>
+                        <Button variant="outline" size="lg" className="w-full justify-start h-16">
+                            <Phone className="mr-4 text-primary" />
+                            <div className="text-left">
+                                <p className="font-semibold">Voice Call</p>
+                                <p className="text-xs text-muted-foreground">Works on low bandwidth</p>
+                            </div>
+                        </Button>
+                    </Link>
                     <Link href={whatsappLink} target="_blank" rel="noopener noreferrer">
                         <Button variant="outline" size="lg" className="w-full justify-start h-16">
                             <MessageSquare className="mr-4 text-primary" />
