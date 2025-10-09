@@ -28,6 +28,7 @@ export function ImageBasedAnalysisForm() {
     defaultValues: {
       photoDataUri: '',
     },
+    mode: 'onChange',
   });
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -37,7 +38,7 @@ export function ImageBasedAnalysisForm() {
       reader.onloadend = () => {
         const dataUri = reader.result as string;
         setPreview(dataUri);
-        form.setValue('photoDataUri', dataUri);
+        form.setValue('photoDataUri', dataUri, { shouldValidate: true });
       };
       reader.readAsDataURL(file);
     }
