@@ -12,7 +12,7 @@ const mockSummary = "Patient reported symptoms of persistent cough and mild feve
 export default function ConsultationPage() {
     // Replace with the actual doctor's WhatsApp number
     const doctorWhatsAppNumber = "7287979868";
-    const whatsappCallLink = `https://wa.me/${doctorWhatsAppNumber}`;
+    const whatsappLink = `https://wa.me/${doctorWhatsAppNumber}`;
 
     return (
         <div className="grid gap-6 md:grid-cols-2">
@@ -48,7 +48,7 @@ export default function ConsultationPage() {
                     <CardDescription>Once a doctor is available, you can start the call.</CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-4">
-                    <Link href={whatsappCallLink} target="_blank" rel="noopener noreferrer">
+                    <Link href={whatsappLink} target="_blank" rel="noopener noreferrer">
                         <Button variant="outline" size="lg" className="w-full justify-start h-16">
                             <Video className="mr-4 text-primary" />
                             <div className="text-left">
@@ -64,13 +64,15 @@ export default function ConsultationPage() {
                             <p className="text-xs text-muted-foreground">Works on low bandwidth</p>
                         </div>
                     </Button>
-                    <Button variant="outline" size="lg" className="justify-start h-16">
-                        <MessageSquare className="mr-4 text-primary" />
-                        <div className="text-left">
-                            <p className="font-semibold">Chat with Doctor</p>
-                            <p className="text-xs text-muted-foreground">For non-urgent queries</p>
-                        </div>
-                    </Button>
+                    <Link href={whatsappLink} target="_blank" rel="noopener noreferrer">
+                        <Button variant="outline" size="lg" className="w-full justify-start h-16">
+                            <MessageSquare className="mr-4 text-primary" />
+                            <div className="text-left">
+                                <p className="font-semibold">Chat with Doctor</p>
+                                <p className="text-xs text-muted-foreground">For non-urgent queries</p>
+                            </div>
+                        </Button>
+                    </Link>
                 </CardContent>
             </Card>
         </div>
