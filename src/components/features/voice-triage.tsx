@@ -1,52 +1,124 @@
 'use client';
-import { useState } from 'react';
-import { Mic, Pause, Loader2, Sparkles } from 'lucide-react';
-
+import { useState, useRef, useEffect } from 'react';
+import { Mic, Pause, Loader2, Sparkles, Languages } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { AIResultCard } from '../ai-result-card';
-
-// Mock data to simulate AI response
-const mockResponse = {
-  conditionPrediction: "Common Cold",
-  confidenceScore: 0.85,
-  recommendedAction: "Rest, stay hydrated, and monitor symptoms. If fever persists for more than 3 days, consult a doctor.",
-  shouldReferToDoctor: false,
-};
+import { VoiceBasedAISymptomTriageOutput, voiceBasedAISymptomTriage } from '@/ai/flows/voice-based-ai-symptom-triage';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Label } from '../ui/label';
 
 export function VoiceTriage() {
   const [isRecording, setIsRecording] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [analysisResult, setAnalysisResult] = useState<typeof mockResponse | null>(null);
+  const [analysisResult, setAnalysisResult] = useState<VoiceBasedAISymptomTriageOutput | null>(null);
+  const [audioDataUri, setAudioDataUri] = useState<string | null>(null);
+  const [language, setLanguage] = useState('en-US'); 
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
   const { toast } = useToast();
 
-  const handleToggleRecording = () => {
-    setIsRecording(!isRecording);
-  };
-  
-  const handleAnalyze = () => {
-    if (!isRecording) {
+  const getMicrophonePermission = async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        toast({
+            title: 'Media Devices Not Supported',
+            description: 'Your browser does not support the Media Devices API.',
+            variant: 'destructive',
+        });
+        return null;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      return stream;
+    } catch (error) {
+      console.error('Error accessing microphone:', error);
       toast({
-        title: "No recording found",
-        description: "Please record your symptoms first.",
-        variant: "destructive"
+        title: 'Microphone Access Denied',
+        description: 'Please enable microphone permissions in your browser settings.',
+        variant: 'destructive',
+      });
+      return null;
+    }
+  };
+
+  const startRecording = async () => {
+    const stream = await getMicrophonePermission();
+    if (stream) {
+      setIsRecording(true);
+      setAudioDataUri(null);
+      audioChunksRef.current = [];
+      const mediaRecorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = mediaRecorder;
+
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setAudioDataUri(reader.result as string);
+        };
+        reader.readAsDataURL(audioBlob);
+      };
+
+      mediaRecorder.start();
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+    }
+  };
+
+  const handleToggleRecording = () => {
+    if (isRecording) {
+      stopRecording();
+    } else {
+      startRecording();
+    }
+  };
+
+  const handleAnalyze = async () => {
+    if (!audioDataUri) {
+      toast({
+        title: 'No recording found',
+        description: 'Please record your symptoms first.',
+        variant: 'destructive',
       });
       return;
     }
     setIsLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setAnalysisResult(mockResponse);
+    setAnalysisResult(null);
+    try {
+      const result = await voiceBasedAISymptomTriage({
+        voiceDataUri: audioDataUri,
+        language: language,
+      });
+      setAnalysisResult(result);
+    } catch (error) {
+      console.error('Analysis failed:', error);
+      toast({
+        title: 'Analysis Failed',
+        description: 'Something went wrong. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
       setIsLoading(false);
-      setIsRecording(false);
-    }, 1500);
+    }
   };
 
   const handleReset = () => {
     setAnalysisResult(null);
     setIsRecording(false);
     setIsLoading(false);
+    setAudioDataUri(null);
   };
 
   if (analysisResult) {
@@ -71,10 +143,26 @@ export function VoiceTriage() {
         <CardDescription>Describe your symptoms in your local language. We'll analyze them for you.</CardDescription>
       </CardHeader>
       <CardFooter className="flex flex-col items-center gap-4">
+        <div className='w-full space-y-2'>
+            <Label htmlFor='language-select' className='flex items-center gap-2 text-muted-foreground'><Languages size={16}/> Language</Label>
+            <Select value={language} onValueChange={setLanguage}>
+                <SelectTrigger id='language-select'>
+                    <SelectValue placeholder="Select language" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="en-US">English (US)</SelectItem>
+                    <SelectItem value="hi-IN">Hindi</SelectItem>
+                    <SelectItem value="bn-IN">Bengali</SelectItem>
+                    <SelectItem value="te-IN">Telugu</SelectItem>
+                    <SelectItem value="mr-IN">Marathi</SelectItem>
+                    <SelectItem value="ta-IN">Tamil</SelectItem>
+                </SelectContent>
+            </Select>
+        </div>
         <Button size="icon" className="h-20 w-20 rounded-full" variant={isRecording ? 'destructive' : 'default'} onClick={handleToggleRecording}>
-            {isRecording ? <Pause className="h-8 w-8" /> : <Mic className="h-8 w-8" />}
+          {isRecording ? <Pause className="h-8 w-8" /> : <Mic className="h-8 w-8" />}
         </Button>
-        <Button onClick={handleAnalyze} className="w-full" disabled={isLoading || !isRecording}>
+        <Button onClick={handleAnalyze} className="w-full" disabled={isLoading || isRecording || !audioDataUri}>
           {isLoading ? <Loader2 className="animate-spin" /> : <Sparkles />}
           Analyze Voice
         </Button>
