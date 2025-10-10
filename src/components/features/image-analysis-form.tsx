@@ -10,6 +10,7 @@ import { Card, CardDescription, CardContent, CardFooter, CardHeader, CardTitle }
 import { imageBasedSkinConditionAnalysis, ImageBasedSkinConditionAnalysisOutput } from '@/ai/flows/image-based-skin-condition-analysis';
 import { useToast } from '@/hooks/use-toast';
 import { AIResultCard } from '../ai-result-card';
+import { useActivity } from '@/context/activity-context';
 
 const formSchema = z.object({
   photoDataUri: z.string().min(1, 'Please upload an image.'),
@@ -22,6 +23,7 @@ export function ImageBasedAnalysisForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const { toast } = useToast();
+  const { addActivity } = useActivity();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -50,6 +52,11 @@ export function ImageBasedAnalysisForm() {
     try {
       const result = await imageBasedSkinConditionAnalysis(data);
       setAnalysisResult(result);
+      addActivity({
+        type: 'Skin Analysis',
+        result: `${result.diagnosis} (${Math.round(result.confidenceScore * 100)}%)`,
+        status: 'Completed'
+      })
     } catch (error) {
       console.error('Analysis failed:', error);
       toast({

@@ -3,6 +3,7 @@ import './globals.css';
 import { MainLayout } from '@/components/layout/main-layout';
 import { Toaster } from "@/components/ui/toaster"
 import { ThemeProvider } from '@/components/theme-provider';
+import { ActivityProvider } from '@/context/activity-context';
 
 export const metadata: Metadata = {
   title: 'Seva AI',
@@ -28,10 +29,12 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <MainLayout>
-            {children}
-          </MainLayout>
-          <Toaster />
+          <ActivityProvider>
+            <MainLayout>
+              {children}
+            </MainLayout>
+            <Toaster />
+          </ActivityProvider>
         </ThemeProvider>
       </body>
     </html>

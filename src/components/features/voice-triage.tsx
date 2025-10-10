@@ -8,6 +8,7 @@ import { AIResultCard } from '../ai-result-card';
 import { VoiceBasedAISymptomTriageOutput, voiceBasedAISymptomTriage } from '@/ai/flows/voice-based-ai-symptom-triage';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Label } from '../ui/label';
+import { useActivity } from '@/context/activity-context';
 
 export function VoiceTriage() {
   const [isRecording, setIsRecording] = useState(false);
@@ -19,6 +20,7 @@ export function VoiceTriage() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const { toast } = useToast();
+  const { addActivity } = useActivity();
 
   const getMicrophonePermission = async () => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -126,6 +128,11 @@ export function VoiceTriage() {
         transcribedText,
       });
       setAnalysisResult(result);
+      addActivity({
+        type: 'Voice Triage',
+        result: `${result.conditionPrediction} (${Math.round(result.confidenceScore * 100)}%)`,
+        status: 'Completed'
+      })
     } catch (error) {
       console.error('Analysis failed:', error);
       toast({

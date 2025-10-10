@@ -1,40 +1,13 @@
+'use client';
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-
-const activities = [
-  {
-    id: "REC001",
-    type: "Skin Analysis",
-    date: "2023-10-27",
-    result: "Eczema (70%)",
-    status: "Completed",
-  },
-  {
-    id: "REC002",
-    type: "Voice Triage",
-    date: "2023-10-26",
-    result: "Common Cold (85%)",
-    status: "Completed",
-  },
-  {
-    id: "REC003",
-    type: "Doctor Consult",
-    date: "2023-10-25",
-    result: "Prescription Added",
-    status: "Follow-up",
-  },
-  {
-    id: "REC004",
-    type: "Urine Strip",
-    date: "2023-10-24",
-    result: "Normal",
-    status: "Completed",
-  },
-];
-
+import { useActivity } from "@/context/activity-context";
 
 export function RecentActivity() {
+  const { activities } = useActivity();
+
   return (
     <Card>
       <CardHeader>
