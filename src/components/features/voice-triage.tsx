@@ -203,8 +203,8 @@ export function VoiceTriage() {
           </div>
         )}
       </CardContent>
-      <CardFooter>
-        <Button onClick={handleAnalyze} className="w-full" disabled={isLoading || isRecording || !audioDataUri}>
+      <CardFooter className="justify-center">
+        <Button onClick={handleAnalyze} disabled={isLoading || isRecording || !audioDataUri}>
           {isLoading ? <Loader2 className="animate-spin" /> : <Sparkles />}
           Analyze Voice
         </Button>
