@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Progress } from '@/components/ui/progress';
 import { ArrowLeft, Loader2, Stethoscope, Volume2 } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
 
 interface AIResultCardProps {
   title: string;
@@ -127,10 +128,12 @@ export function AIResultCard({ title, diagnosis, confidence, howToHandle, medica
           <ArrowLeft />
           New Analysis
         </Button>
-        <Button className="w-full sm:w-auto">
-          <Stethoscope />
-          Consult a Doctor
-        </Button>
+        <Link href="/consultation" className="w-full sm:w-auto">
+          <Button className="w-full">
+            <Stethoscope />
+            Consult a Doctor
+          </Button>
+        </Link>
       </CardFooter>
     </Card>
   );
