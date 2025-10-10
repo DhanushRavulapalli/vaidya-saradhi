@@ -171,15 +171,15 @@ export function VoiceTriage() {
 
   return (
     <Card className="flex flex-col justify-between">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
+      <CardHeader className="text-center">
+        <CardTitle className="flex items-center justify-center gap-2">
           <Mic />
           Speak Symptoms
         </CardTitle>
         <CardDescription>Describe your symptoms in your local language. We'll analyze them for you.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-4">
-        <div className='w-full max-w-sm space-y-2 self-start'>
+        <div className='w-full max-w-sm space-y-2'>
             <Label htmlFor='language-select' className='flex items-center gap-2 text-muted-foreground'><Languages size={16}/> Language</Label>
             <Select value={language} onValueChange={setLanguage}>
                 <SelectTrigger id='language-select' className='w-auto'>
