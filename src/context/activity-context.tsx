@@ -10,9 +10,19 @@ export type Activity = {
   status: "Completed" | "Follow-up";
 };
 
+export type AiDiagnosis = {
+  id: string;
+  date: string;
+  type: "Skin Analysis" | "Voice Triage";
+  result: string;
+  imageId: string | null;
+};
+
 interface ActivityContextType {
   activities: Activity[];
   addActivity: (activity: Omit<Activity, 'id' | 'date'>) => void;
+  aiDiagnoses: AiDiagnosis[];
+  addAiDiagnosis: (diagnosis: Omit<AiDiagnosis, 'id' | 'date'>) => void;
 }
 
 const ActivityContext = createContext<ActivityContextType | undefined>(undefined);
@@ -35,6 +45,11 @@ export const ActivityProvider = ({ children }: { children: ReactNode }) => {
     },
   ]);
 
+  const [aiDiagnoses, setAiDiagnoses] = useState<AiDiagnosis[]>([
+      { id: '1', date: "2023-10-27", type: "Skin Analysis", result: "Eczema (70%)", imageId: "skinRash" },
+      { id: '2', date: "2023-10-26", type: "Voice Triage", result: "Common Cold (85%)", imageId: null },
+  ]);
+
   const addActivity = (activity: Omit<Activity, 'id' | 'date'>) => {
     const newActivity: Activity = {
       ...activity,
@@ -44,8 +59,17 @@ export const ActivityProvider = ({ children }: { children: ReactNode }) => {
     setActivities(prev => [newActivity, ...prev]);
   };
 
+  const addAiDiagnosis = (diagnosis: Omit<AiDiagnosis, 'id'|'date'>) => {
+    const newDiagnosis: AiDiagnosis = {
+        ...diagnosis,
+        id: `DIA${String(Date.now()).slice(-4)}`,
+        date: new Date().toISOString().split('T')[0],
+    };
+    setAiDiagnoses(prev => [newDiagnosis, ...prev]);
+  };
+
   return (
-    <ActivityContext.Provider value={{ activities, addActivity }}>
+    <ActivityContext.Provider value={{ activities, addActivity, aiDiagnoses, addAiDiagnosis }}>
       {children}
     </ActivityContext.Provider>
   );

@@ -1,13 +1,11 @@
+'use client';
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
 import placeholderImages from '@/lib/placeholder-images.json';
-
-const aiDiagnoses = [
-    { id: 1, date: "2023-10-27", type: "Skin Analysis", result: "Eczema (70%)", imageId: "skinRash" },
-    { id: 2, date: "2023-10-26", type: "Voice Triage", result: "Common Cold (85%)", imageId: null },
-];
+import { useActivity } from "@/context/activity-context";
 
 const testReports = [
     { id: 1, date: "2023-10-24", type: "Urine Strip", result: "All parameters normal.", imageId: "urineStrip" },
@@ -19,6 +17,7 @@ const prescriptions = [
 ];
 
 export default function RecordsPage() {
+    const { aiDiagnoses } = useActivity();
     const getImage = (id: string | null) => placeholderImages.placeholderImages.find(img => img.id === id);
 
     return (

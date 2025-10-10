@@ -21,7 +21,7 @@ export function VoiceTriage() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const { toast } = useToast();
-  const { addActivity } = useActivity();
+  const { addActivity, addAiDiagnosis } = useActivity();
 
   const getMicrophonePermission = async () => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -129,11 +129,17 @@ export function VoiceTriage() {
         transcribedText,
       });
       setAnalysisResult(result);
+      const diagnosisResult = `${result.conditionPrediction} (${Math.round(result.confidenceScore * 100)}%)`;
       addActivity({
         type: 'Voice Triage',
-        result: `${result.conditionPrediction} (${Math.round(result.confidenceScore * 100)}%)`,
+        result: diagnosisResult,
         status: 'Completed'
-      })
+      });
+      addAiDiagnosis({
+        type: 'Voice Triage',
+        result: diagnosisResult,
+        imageId: null,
+      });
     } catch (error) {
       console.error('Analysis failed:', error);
       toast({
@@ -182,7 +188,7 @@ export function VoiceTriage() {
         <div className='w-full max-w-sm space-y-2'>
             <Label htmlFor='language-select' className='flex items-center gap-2 text-muted-foreground'><Languages size={16}/> Language</Label>
             <Select value={language} onValueChange={setLanguage}>
-                <SelectTrigger id='language-select' className='w-auto'>
+                <SelectTrigger id='language-select' className="w-full md:w-1/2">
                     <SelectValue placeholder="Select language" />
                 </SelectTrigger>
                 <SelectContent>

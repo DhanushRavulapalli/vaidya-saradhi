@@ -24,7 +24,7 @@ export function ImageBasedAnalysisForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const { toast } = useToast();
-  const { addActivity } = useActivity();
+  const { addActivity, addAiDiagnosis } = useActivity();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -53,11 +53,17 @@ export function ImageBasedAnalysisForm() {
     try {
       const result = await imageBasedSkinConditionAnalysis(data);
       setAnalysisResult(result);
+      const diagnosisResult = `${result.diagnosis} (${Math.round(result.confidenceScore * 100)}%)`;
       addActivity({
         type: 'Skin Analysis',
-        result: `${result.diagnosis} (${Math.round(result.confidenceScore * 100)}%)`,
+        result: diagnosisResult,
         status: 'Completed'
-      })
+      });
+      addAiDiagnosis({
+        type: 'Skin Analysis',
+        result: diagnosisResult,
+        imageId: 'skinRash', // Using a placeholder for now
+      });
     } catch (error) {
       console.error('Analysis failed:', error);
       toast({
