@@ -49,8 +49,7 @@ const askFollowUpQuestionsTool = ai.defineTool({
 });
 
 export async function voiceBasedAISymptomTriage(input: VoiceBasedAISymptomTriageInput): Promise<VoiceBasedAISymptomTriageOutput> {
-  const flow = await ai.run('voiceBasedAISymptomTriageFlow', input);
-  return flow.output()!;
+  return voiceBasedAISymptomTriageFlow(input);
 }
 
 const prompt = ai.definePrompt({
@@ -83,7 +82,7 @@ const prompt = ai.definePrompt({
   `,
 });
 
-ai.defineFlow(
+const voiceBasedAISymptomTriageFlow = ai.defineFlow(
   {
     name: 'voiceBasedAISymptomTriageFlow',
     inputSchema: VoiceBasedAISymptomTriageInputSchema,
@@ -93,13 +92,9 @@ ai.defineFlow(
     
     let response = await prompt(input);
 
-    while (true) {
-      if (response.toolRequest) {
-        const toolResponse = await response.runTool();
-        response = await response.next(toolResponse);
-      } else {
-        break;
-      }
+    while (response.toolRequest) {
+      const toolResponse = await response.runTool();
+      response = await response.next(toolResponse);
     }
     
     const output = response.output();
