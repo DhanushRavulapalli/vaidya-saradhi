@@ -28,7 +28,9 @@ const InterpretTestResultsOutputSchema = z.object({
     .string()
     .describe('The interpretation of the test results, including specific values and their meaning.'),
   confidenceScore: z.number().describe('The confidence score of the interpretation (0-1).'),
-  recommendations: z.string().describe('Recommendations based on the test results, including a basic medication suggestion with dosage and duration, and advice to see a doctor.'),
+  howToHandle: z.string().describe('Instructions on how to handle the current situation based on the results.'),
+  medicationSuggestion: z.string().describe('A basic medication or lifestyle suggestion based on the results, including dosage and duration if applicable.'),
+  precautions: z.string().describe('Precautions or next steps, including the clear recommendation to see a doctor for a definitive interpretation and treatment plan.'),
 });
 export type InterpretTestResultsOutput = z.infer<typeof InterpretTestResultsOutputSchema>;
 
@@ -41,14 +43,16 @@ const prompt = ai.definePrompt({
   input: {schema: InterpretTestResultsInputSchema},
   output: {schema: InterpretTestResultsOutputSchema},
   prompt: `You are an AI assistant specialized in interpreting diagnostic test results. Analyze the provided image of a {{testType}}.
-Provide an interpretation, a confidence score, and recommendations.
-Your recommendations should include a basic medication suggestion if applicable. This suggestion must include the name of the medicine, how many times a day it should be taken, and for how many days. Also, include a clear statement that the user should consult a doctor for a definitive diagnosis and treatment plan.
+Your task is to:
+1. Provide an 'interpretation' of the test results, including specific values if visible in the image.
+2. Provide a 'confidenceScore' for the interpretation (0-1).
+3. Provide 'howToHandle' instructions based on the results.
+4. Provide a basic 'medicationSuggestion' if applicable. This suggestion must include the name of the medicine, how many times a day it should be taken, and for how many days.
+5. Provide 'precautions' and next steps. This field must include a clear statement that the user should consult a doctor for a definitive diagnosis and treatment plan.
 
 Test Image: {{media url=testImage}}
 
-Ensure the interpretation includes specific values if visible in the image.
-
-Output in JSON format. Confidence score should be between 0 and 1.`,
+Output in JSON format.`,
 });
 
 const interpretTestResultsFlow = ai.defineFlow(

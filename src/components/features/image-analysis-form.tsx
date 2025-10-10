@@ -68,8 +68,9 @@ export function ImageBasedAnalysisForm() {
         title="Skin Analysis Result"
         diagnosis={analysisResult.diagnosis}
         confidence={analysisResult.confidenceScore}
+        howToHandle={analysisResult.howToHandle}
         medicationSuggestion={analysisResult.medicationSuggestion}
-        recommendation={analysisResult.recommendation}
+        precautions={analysisResult.precautions}
         onReset={() => {
           setAnalysisResult(null);
           setPreview(null);

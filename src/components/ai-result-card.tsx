@@ -8,12 +8,13 @@ interface AIResultCardProps {
   title: string;
   diagnosis: string;
   confidence: number;
+  howToHandle?: string;
   medicationSuggestion?: string;
-  recommendation?: string;
+  precautions?: string;
   onReset: () => void;
 }
 
-export function AIResultCard({ title, diagnosis, confidence, medicationSuggestion, recommendation, onReset }: AIResultCardProps) {
+export function AIResultCard({ title, diagnosis, confidence, howToHandle, medicationSuggestion, precautions, onReset }: AIResultCardProps) {
   const confidencePercent = Math.round(confidence * 100);
 
   return (
@@ -22,10 +23,10 @@ export function AIResultCard({ title, diagnosis, confidence, medicationSuggestio
         <CardTitle>{title}</CardTitle>
         <CardDescription>This is a preliminary analysis. Always consult a doctor for a final diagnosis.</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-6">
         <div>
-          <h3 className="font-semibold">Potential Condition</h3>
-          <p className="text-lg text-primary font-bold">{diagnosis}</p>
+          <h3 className="font-semibold text-lg">Potential Condition</h3>
+          <p className="text-xl text-primary font-bold">{diagnosis}</p>
         </div>
         <div>
           <div className="flex justify-between text-sm mb-1">
@@ -34,16 +35,22 @@ export function AIResultCard({ title, diagnosis, confidence, medicationSuggestio
           </div>
           <Progress value={confidencePercent} />
         </div>
+        {howToHandle && (
+          <div>
+            <h3 className="font-semibold text-lg">How to Handle</h3>
+            <p>{howToHandle}</p>
+          </div>
+        )}
         {medicationSuggestion && (
           <div>
-            <h3 className="font-semibold">Basic Suggestion</h3>
+            <h3 className="font-semibold text-lg">Medication Suggestion</h3>
             <p>{medicationSuggestion}</p>
           </div>
         )}
-        {recommendation && (
+        {precautions && (
             <div>
-                <h3 className="font-semibold">Recommendation</h3>
-                <p>{recommendation}</p>
+                <h3 className="font-semibold text-lg">Precautions & Next Steps</h3>
+                <p>{precautions}</p>
             </div>
         )}
       </CardContent>

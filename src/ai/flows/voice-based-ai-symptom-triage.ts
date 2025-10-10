@@ -16,7 +16,7 @@ const VoiceBasedAISymptomTriageInputSchema = z.object({
   voiceDataUri: z
     .string()
     .describe(
-      "A voice recording of the user describing their symptoms, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'." 
+      "A voice recording of the user describing their symptoms, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'.",
     ),
   language: z.string().describe('The language the user is speaking.'),
   transcribedText: z.string().optional().describe('The transcribed text of the audio recording. This can be used to aid the analysis.'),
@@ -26,7 +26,9 @@ export type VoiceBasedAISymptomTriageInput = z.infer<typeof VoiceBasedAISymptomT
 const VoiceBasedAISymptomTriageOutputSchema = z.object({
   conditionPrediction: z.string().describe('The predicted medical condition.'),
   confidenceScore: z.number().describe('The confidence score of the prediction (0-1).'),
-  recommendedAction: z.string().describe('The recommended action for the user, including a basic medication suggestion with dosage and duration, and advice to see a doctor.'),
+  howToHandle: z.string().describe('Instructions on how to handle the current symptoms (e.g., rest, hydration).'),
+  medicationSuggestion: z.string().describe('A basic, over-the-counter medication suggestion, including dosage and duration.'),
+  precautions: z.string().describe('Precautions to take to prevent the condition from worsening or recurring.'),
   shouldReferToDoctor: z.boolean().describe('Whether the user should be referred to a doctor.'),
 });
 export type VoiceBasedAISymptomTriageOutput = z.infer<typeof VoiceBasedAISymptomTriageOutputSchema>;
@@ -63,8 +65,11 @@ const prompt = ai.definePrompt({
   1. Understand the user's symptoms from the voice recording.
   2. Identify a potential medical condition.
   3. Provide a confidence score for your prediction.
-  4. For the recommendedAction, provide a basic, over-the-counter medication suggestion. This suggestion must include the name of the medicine, how many times a day it should be taken, and for how many days. Also clearly state that the user must consult a doctor for a proper diagnosis and prescription.
-  5. Determine if the user should be referred to a doctor based on the severity and uncertainty of the case (always true).
+  4. Provide clear, simple instructions for 'howToHandle' (e.g., 'Drink plenty of fluids and get rest.').
+  5. Provide a basic, over-the-counter 'medicationSuggestion', including the name of the medicine, how many times a day it should be taken, and for how many days.
+  6. Provide simple 'precautions' to take.
+  7. Determine if the user 'shouldReferToDoctor' (always true).
+  8. A clear statement that the user must consult a doctor for a proper diagnosis and prescription must be included in the 'precautions' field.
 
   Here is the voice recording of the user:
   {{media url=voiceDataUri}}

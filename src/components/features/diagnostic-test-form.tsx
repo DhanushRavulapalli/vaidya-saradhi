@@ -73,7 +73,9 @@ export function DiagnosticTestForm() {
         title="Diagnostic Test Result"
         diagnosis={analysisResult.interpretation}
         confidence={analysisResult.confidenceScore}
-        recommendation={analysisResult.recommendations}
+        howToHandle={analysisResult.howToHandle}
+        medicationSuggestion={analysisResult.medicationSuggestion}
+        precautions={analysisResult.precautions}
         onReset={() => {
           setAnalysisResult(null);
           setPreview(null);

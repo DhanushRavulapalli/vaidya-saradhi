@@ -152,7 +152,9 @@ export function VoiceTriage() {
         title="Voice Analysis Result"
         diagnosis={analysisResult.conditionPrediction}
         confidence={analysisResult.confidenceScore}
-        recommendation={analysisResult.recommendedAction}
+        howToHandle={analysisResult.howToHandle}
+        medicationSuggestion={analysisResult.medicationSuggestion}
+        precautions={analysisResult.precautions}
         onReset={handleReset}
       />
     );

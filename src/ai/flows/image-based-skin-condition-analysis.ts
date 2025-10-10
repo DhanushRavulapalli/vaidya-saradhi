@@ -22,8 +22,9 @@ export type ImageBasedSkinConditionAnalysisInput = z.infer<typeof ImageBasedSkin
 const ImageBasedSkinConditionAnalysisOutputSchema = z.object({
   diagnosis: z.string().describe('A preliminary diagnosis of the skin condition.'),
   confidenceScore: z.number().describe('The confidence score (0-1) of the diagnosis.'),
-  medicationSuggestion: z.string().describe('A basic, over-the-counter medication suggestion, including how many times a day and for how many days it should be taken.'),
-  recommendation: z.string().describe('The recommendation to consult a doctor.'),
+  howToHandle: z.string().describe('Instructions on how to handle the current symptoms (e.g., keep the area clean).'),
+  medicationSuggestion: z.string().describe('A basic, over-the-counter medication suggestion, including dosage and duration.'),
+  precautions: z.string().describe('Precautions to take to prevent the condition from worsening or recurring, including the recommendation to see a doctor.'),
 });
 export type ImageBasedSkinConditionAnalysisOutput = z.infer<typeof ImageBasedSkinConditionAnalysisOutputSchema>;
 
@@ -39,13 +40,16 @@ const prompt = ai.definePrompt({
   output: {schema: ImageBasedSkinConditionAnalysisOutputSchema},
   prompt: `You are a dermatologist specializing in diagnosing skin conditions from images.
 Analyze the provided image of a skin rash.
-Provide a preliminary diagnosis and a confidence score between 0 and 1.
-Also provide a basic, over-the-counter medication suggestion for the condition. This suggestion should include the name of the medicine, how many times a day it should be taken, and for how many days.
-Finally, provide a clear recommendation to consult a doctor for a proper diagnosis and prescription.
+Your task is to:
+1. Provide a preliminary 'diagnosis' of the skin condition.
+2. Provide a 'confidenceScore' between 0 and 1.
+3. Provide clear, simple instructions for 'howToHandle' (e.g., 'Keep the area clean and dry. Avoid scratching.').
+4. Provide a basic, over-the-counter 'medicationSuggestion', including the name of the medicine, how many times a day it should be taken, and for how many days.
+5. Provide simple 'precautions' to take. This must include the clear recommendation to consult a doctor for a proper diagnosis and prescription.
 
 Image: {{media url=photoDataUri}}
 
-Output the diagnosis, confidence score, medication suggestion, and recommendation in JSON format.`,
+Output the results in JSON format.`,
 });
 
 const imageBasedSkinConditionAnalysisFlow = ai.defineFlow(
