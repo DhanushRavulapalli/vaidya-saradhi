@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -74,6 +75,7 @@ const prompt = ai.definePrompt({
   The user is speaking in: {{language}}
 
   Important:
+  - You MUST respond in the same language the user is speaking ({{language}}). All fields in the output JSON must be in that language.
   - If the information from the voice recording is not sufficient to make a confident diagnosis, use the askFollowUpQuestions tool to request more information. Ask one question at a time.
   - After getting the user's answer, re-evaluate if you have enough information. If not, you can ask another follow-up question.
   - Once you have sufficient information, provide the final output in the required JSON format.
