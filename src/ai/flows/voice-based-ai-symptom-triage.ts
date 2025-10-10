@@ -98,7 +98,7 @@ const voiceBasedAISymptomTriageFlow = ai.defineFlow(
     let response = await prompt(input);
 
     while (true) {
-      const toolRequest = response.toolRequest();
+      const toolRequest = response.toolRequest;
       if (!toolRequest) {
         break; // Exit loop if there are no more tool requests
       }
