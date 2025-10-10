@@ -2,9 +2,8 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { textToSpeech } from '@/ai/flows/text-to-speech';
 import { ArrowLeft, Loader2, Stethoscope, Volume2 } from 'lucide-react';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 
 interface AIResultCardProps {
   title: string;
@@ -19,45 +18,45 @@ interface AIResultCardProps {
 export function AIResultCard({ title, diagnosis, confidence, howToHandle, medicationSuggestion, precautions, onReset }: AIResultCardProps) {
   const confidencePercent = Math.round(confidence * 100);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
-  const handleSpeakAll = async () => {
+  const handleSpeakAll = () => {
     if (isSpeaking) {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.currentTime = 0;
-      }
+      window.speechSynthesis.cancel();
       setIsSpeaking(false);
       return;
     }
 
     const textToSpeak = [howToHandle, medicationSuggestion, precautions].filter(Boolean).join('. ');
-    if (!textToSpeak) return;
+    if (!textToSpeak || !('speechSynthesis' in window)) {
+        console.error("Speech Synthesis not supported.");
+        return;
+    }
 
     setIsSpeaking(true);
-    try {
-      const result = await textToSpeech(textToSpeak);
-      if (result.media) {
-        if (audioRef.current) {
-          audioRef.current.pause();
-        }
-        const audio = new Audio(result.media);
-        audioRef.current = audio;
-        audio.play();
-        audio.onended = () => {
-          setIsSpeaking(false);
-        };
-        audio.onerror = () => {
-          setIsSpeaking(false);
-        }
-      } else {
+    const utterance = new SpeechSynthesisUtterance(textToSpeak);
+    utteranceRef.current = utterance;
+    
+    utterance.onend = () => {
         setIsSpeaking(false);
-      }
-    } catch (error) {
-      console.error('TTS failed:', error);
-      setIsSpeaking(false);
-    }
+    };
+    utterance.onerror = (event) => {
+        console.error('SpeechSynthesisUtterance.onerror', event);
+        setIsSpeaking(false);
+    };
+
+    window.speechSynthesis.speak(utterance);
   };
+  
+  useEffect(() => {
+    // Cleanup on component unmount
+    return () => {
+        if (window.speechSynthesis) {
+            window.speechSynthesis.cancel();
+        }
+    };
+  }, []);
+
 
   return (
     <Card>
