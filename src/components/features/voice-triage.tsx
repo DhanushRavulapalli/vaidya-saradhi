@@ -155,6 +155,7 @@ export function VoiceTriage() {
         howToHandle={analysisResult.howToHandle}
         medicationSuggestion={analysisResult.medicationSuggestion}
         precautions={analysisResult.precautions}
+        language={language}
         onReset={handleReset}
       />
     );

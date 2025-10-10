@@ -71,6 +71,7 @@ export function ImageBasedAnalysisForm() {
         howToHandle={analysisResult.howToHandle}
         medicationSuggestion={analysisResult.medicationSuggestion}
         precautions={analysisResult.precautions}
+        language="en-US" // Defaulting to English for this form
         onReset={() => {
           setAnalysisResult(null);
           setPreview(null);

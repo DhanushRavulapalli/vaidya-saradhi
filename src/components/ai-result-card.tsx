@@ -12,10 +12,11 @@ interface AIResultCardProps {
   howToHandle?: string;
   medicationSuggestion?: string;
   precautions?: string;
+  language?: string;
   onReset: () => void;
 }
 
-export function AIResultCard({ title, diagnosis, confidence, howToHandle, medicationSuggestion, precautions, onReset }: AIResultCardProps) {
+export function AIResultCard({ title, diagnosis, confidence, howToHandle, medicationSuggestion, precautions, language = 'en-US', onReset }: AIResultCardProps) {
   const confidencePercent = Math.round(confidence * 100);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -36,6 +37,14 @@ export function AIResultCard({ title, diagnosis, confidence, howToHandle, medica
     setIsSpeaking(true);
     const utterance = new SpeechSynthesisUtterance(textToSpeak);
     utteranceRef.current = utterance;
+
+    const voices = window.speechSynthesis.getVoices();
+    const selectedVoice = voices.find(voice => voice.lang === language);
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+    } else {
+      console.warn(`Voice for language '${language}' not found. Using default.`);
+    }
     
     utterance.onend = () => {
         setIsSpeaking(false);
@@ -45,7 +54,19 @@ export function AIResultCard({ title, diagnosis, confidence, howToHandle, medica
         setIsSpeaking(false);
     };
 
-    window.speechSynthesis.speak(utterance);
+    // Ensure voices are loaded before speaking
+    if (voices.length > 0) {
+        window.speechSynthesis.speak(utterance);
+    } else {
+        window.speechSynthesis.onvoiceschanged = () => {
+            const updatedVoices = window.speechSynthesis.getVoices();
+            const updatedSelectedVoice = updatedVoices.find(voice => voice.lang === language);
+            if (updatedSelectedVoice) {
+                utterance.voice = updatedSelectedVoice;
+            }
+            window.speechSynthesis.speak(utterance);
+        };
+    }
   };
   
   useEffect(() => {
