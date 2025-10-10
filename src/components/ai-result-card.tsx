@@ -18,22 +18,25 @@ interface AIResultCardProps {
 
 export function AIResultCard({ title, diagnosis, confidence, howToHandle, medicationSuggestion, precautions, onReset }: AIResultCardProps) {
   const confidencePercent = Math.round(confidence * 100);
-  const [speakingSection, setSpeakingSection] = useState<string | null>(null);
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const handleSpeak = async (text: string, section: string) => {
-    if (speakingSection === section) {
+  const handleSpeakAll = async () => {
+    if (isSpeaking) {
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current.currentTime = 0;
       }
-      setSpeakingSection(null);
+      setIsSpeaking(false);
       return;
     }
 
-    setSpeakingSection(section);
+    const textToSpeak = [howToHandle, medicationSuggestion, precautions].filter(Boolean).join('. ');
+    if (!textToSpeak) return;
+
+    setIsSpeaking(true);
     try {
-      const result = await textToSpeech(text);
+      const result = await textToSpeech(textToSpeak);
       if (result.media) {
         if (audioRef.current) {
           audioRef.current.pause();
@@ -42,28 +45,31 @@ export function AIResultCard({ title, diagnosis, confidence, howToHandle, medica
         audioRef.current = audio;
         audio.play();
         audio.onended = () => {
-          setSpeakingSection(null);
+          setIsSpeaking(false);
         };
+        audio.onerror = () => {
+          setIsSpeaking(false);
+        }
       } else {
-        setSpeakingSection(null);
+        setIsSpeaking(false);
       }
     } catch (error) {
       console.error('TTS failed:', error);
-      setSpeakingSection(null);
+      setIsSpeaking(false);
     }
   };
-  
-  const SpeakButton = ({ text, section }: { text: string; section: string }) => (
-    <Button variant="ghost" size="icon" onClick={() => handleSpeak(text, section)} className="h-6 w-6">
-      {speakingSection === section ? <Loader2 className="animate-spin" /> : <Volume2 />}
-    </Button>
-  );
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>This is a preliminary analysis. Always consult a doctor for a final diagnosis.</CardDescription>
+      <CardHeader className="flex-row items-center justify-between">
+        <div>
+          <CardTitle>{title}</CardTitle>
+          <CardDescription>This is a preliminary analysis. Always consult a doctor for a final diagnosis.</CardDescription>
+        </div>
+        <Button variant="outline" size="icon" onClick={handleSpeakAll} className="h-10 w-10 shrink-0">
+          {isSpeaking ? <Loader2 className="animate-spin" /> : <Volume2 />}
+          <span className="sr-only">Speak all recommendations</span>
+        </Button>
       </CardHeader>
       <CardContent className="space-y-6">
         <div>
@@ -79,28 +85,19 @@ export function AIResultCard({ title, diagnosis, confidence, howToHandle, medica
         </div>
         {howToHandle && (
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="font-semibold text-lg">How to Handle</h3>
-              <SpeakButton text={howToHandle} section="howToHandle" />
-            </div>
+            <h3 className="font-semibold text-lg">How to Handle</h3>
             <p>{howToHandle}</p>
           </div>
         )}
         {medicationSuggestion && (
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="font-semibold text-lg">Medication Suggestion</h3>
-              <SpeakButton text={medicationSuggestion} section="medicationSuggestion" />
-            </div>
+            <h3 className="font-semibold text-lg">Medication Suggestion</h3>
             <p>{medicationSuggestion}</p>
           </div>
         )}
         {precautions && (
             <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-lg">Precautions & Next Steps</h3>
-                <SpeakButton text={precautions} section="precautions" />
-              </div>
+              <h3 className="font-semibold text-lg">Precautions & Next Steps</h3>
               <p>{precautions}</p>
             </div>
         )}
