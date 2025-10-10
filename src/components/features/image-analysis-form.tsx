@@ -6,7 +6,7 @@ import * as z from 'zod';
 import { Camera, Loader2, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardDescription, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { imageBasedSkinConditionAnalysis, ImageBasedSkinConditionAnalysisOutput } from '@/ai/flows/image-based-skin-condition-analysis';
 import { useToast } from '@/hooks/use-toast';
 import { AIResultCard } from '../ai-result-card';
@@ -91,7 +91,7 @@ export function ImageBasedAnalysisForm() {
           </CardTitle>
           <CardDescription>Upload a photo of a skin rash or other visual symptom for analysis.</CardDescription>
         </CardHeader>
-        <CardFooter className="flex flex-col gap-4">
+        <CardContent>
           <label
             htmlFor="image-upload"
             className="flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-border p-6 text-center hover:border-primary"
@@ -106,7 +106,8 @@ export function ImageBasedAnalysisForm() {
             )}
           </label>
           <input id="image-upload" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
-
+        </CardContent>
+        <CardFooter className="flex flex-col gap-4">
           <Button type="submit" className="w-full" disabled={isLoading || !form.formState.isValid}>
             {isLoading ? <Loader2 className="animate-spin" /> : <Sparkles />}
             Analyze Image

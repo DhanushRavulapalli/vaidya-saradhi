@@ -2,7 +2,7 @@
 import { useState, useRef } from 'react';
 import { Mic, Pause, Loader2, Sparkles, Languages } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardDescription, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { AIResultCard } from '../ai-result-card';
 import { VoiceBasedAISymptomTriageOutput, voiceBasedAISymptomTriage } from '@/ai/flows/voice-based-ai-symptom-triage';
@@ -170,7 +170,7 @@ export function VoiceTriage() {
         </CardTitle>
         <CardDescription>Describe your symptoms in your local language. We'll analyze them for you.</CardDescription>
       </CardHeader>
-      <CardFooter className="flex flex-col items-center gap-4">
+      <CardContent className="flex flex-col items-center gap-4">
         <div className='w-full space-y-2'>
             <Label htmlFor='language-select' className='flex items-center gap-2 text-muted-foreground'><Languages size={16}/> Language</Label>
             <Select value={language} onValueChange={setLanguage}>
@@ -195,6 +195,8 @@ export function VoiceTriage() {
             {transcribedText}
           </div>
         )}
+      </CardContent>
+      <CardFooter>
         <Button onClick={handleAnalyze} className="w-full" disabled={isLoading || isRecording || !audioDataUri}>
           {isLoading ? <Loader2 className="animate-spin" /> : <Sparkles />}
           Analyze Voice
