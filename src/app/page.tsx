@@ -3,7 +3,7 @@ import { VoiceTriage } from "@/components/features/voice-triage";
 
 export default function Home() {
   return (
-    <div className="grid gap-6 md:grid-cols-2">
+    <div className="grid gap-6">
       <VoiceTriage />
       <ImageBasedAnalysisForm />
     </div>
