@@ -28,7 +28,7 @@ const InterpretTestResultsOutputSchema = z.object({
     .string()
     .describe('The interpretation of the test results, including specific values and their meaning.'),
   confidenceScore: z.number().describe('The confidence score of the interpretation (0-1).'),
-  recommendations: z.string().describe('Recommendations based on the test results.'),
+  recommendations: z.string().describe('Recommendations based on the test results, including a basic medication suggestion and advice to see a doctor.'),
 });
 export type InterpretTestResultsOutput = z.infer<typeof InterpretTestResultsOutputSchema>;
 
@@ -40,7 +40,9 @@ const prompt = ai.definePrompt({
   name: 'interpretTestResultsPrompt',
   input: {schema: InterpretTestResultsInputSchema},
   output: {schema: InterpretTestResultsOutputSchema},
-  prompt: `You are an AI assistant specialized in interpreting diagnostic test results. Analyze the provided image of a {{testType}} and provide an interpretation, a confidence score, and recommendations.
+  prompt: `You are an AI assistant specialized in interpreting diagnostic test results. Analyze the provided image of a {{testType}}.
+Provide an interpretation, a confidence score, and recommendations.
+Your recommendations should include a basic medication suggestion if applicable, and a clear statement that the user should consult a doctor for a definitive diagnosis and treatment plan.
 
 Test Image: {{media url=testImage}}
 

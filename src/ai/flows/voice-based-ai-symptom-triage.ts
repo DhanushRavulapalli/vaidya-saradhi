@@ -25,7 +25,7 @@ export type VoiceBasedAISymptomTriageInput = z.infer<typeof VoiceBasedAISymptomT
 const VoiceBasedAISymptomTriageOutputSchema = z.object({
   conditionPrediction: z.string().describe('The predicted medical condition.'),
   confidenceScore: z.number().describe('The confidence score of the prediction (0-1).'),
-  recommendedAction: z.string().describe('The recommended action for the user.'),
+  recommendedAction: z.string().describe('The recommended action for the user, including a basic medication suggestion and advice to see a doctor.'),
   shouldReferToDoctor: z.boolean().describe('Whether the user should be referred to a doctor.'),
 });
 export type VoiceBasedAISymptomTriageOutput = z.infer<typeof VoiceBasedAISymptomTriageOutputSchema>;
@@ -60,9 +60,10 @@ const prompt = ai.definePrompt({
   You will receive a voice recording of the user describing their symptoms in their local language.
   Your task is to:
   1. Understand the user's symptoms from the voice recording.
-  2. Identify potential medical conditions based on the described symptoms.
-  3. Provide preliminary advice and a confidence score for your prediction.
-  4. Determine if the user should be referred to a doctor based on the severity and uncertainty of the case.
+  2. Identify a potential medical condition.
+  3. Provide a confidence score for your prediction.
+  4. For the recommendedAction, provide a basic, over-the-counter medication suggestion and clearly state that the user must consult a doctor for a proper diagnosis and prescription.
+  5. Determine if the user should be referred to a doctor based on the severity and uncertainty of the case (always true).
 
   Here is the voice recording of the user:
   {{media url=voiceDataUri}}

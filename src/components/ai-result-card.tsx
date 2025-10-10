@@ -8,11 +8,12 @@ interface AIResultCardProps {
   title: string;
   diagnosis: string;
   confidence: number;
+  medicationSuggestion?: string;
   recommendation?: string;
   onReset: () => void;
 }
 
-export function AIResultCard({ title, diagnosis, confidence, recommendation, onReset }: AIResultCardProps) {
+export function AIResultCard({ title, diagnosis, confidence, medicationSuggestion, recommendation, onReset }: AIResultCardProps) {
   const confidencePercent = Math.round(confidence * 100);
 
   return (
@@ -33,6 +34,12 @@ export function AIResultCard({ title, diagnosis, confidence, recommendation, onR
           </div>
           <Progress value={confidencePercent} />
         </div>
+        {medicationSuggestion && (
+          <div>
+            <h3 className="font-semibold">Basic Suggestion</h3>
+            <p>{medicationSuggestion}</p>
+          </div>
+        )}
         {recommendation && (
             <div>
                 <h3 className="font-semibold">Recommendation</h3>

@@ -22,6 +22,8 @@ export type ImageBasedSkinConditionAnalysisInput = z.infer<typeof ImageBasedSkin
 const ImageBasedSkinConditionAnalysisOutputSchema = z.object({
   diagnosis: z.string().describe('A preliminary diagnosis of the skin condition.'),
   confidenceScore: z.number().describe('The confidence score (0-1) of the diagnosis.'),
+  medicationSuggestion: z.string().describe('A basic, over-the-counter medication suggestion.'),
+  recommendation: z.string().describe('The recommendation to consult a doctor.'),
 });
 export type ImageBasedSkinConditionAnalysisOutput = z.infer<typeof ImageBasedSkinConditionAnalysisOutputSchema>;
 
@@ -36,12 +38,14 @@ const prompt = ai.definePrompt({
   input: {schema: ImageBasedSkinConditionAnalysisInputSchema},
   output: {schema: ImageBasedSkinConditionAnalysisOutputSchema},
   prompt: `You are a dermatologist specializing in diagnosing skin conditions from images.
-  Analyze the provided image of a skin rash.
-  Provide a preliminary diagnosis and a confidence score between 0 and 1.
-  
-  Image: {{media url=photoDataUri}}
-  
-  Output the diagnosis and confidence score in JSON format.`,
+Analyze the provided image of a skin rash.
+Provide a preliminary diagnosis and a confidence score between 0 and 1.
+Also provide a basic, over-the-counter medication suggestion for the condition.
+Finally, provide a clear recommendation to consult a doctor for a proper diagnosis and prescription.
+
+Image: {{media url=photoDataUri}}
+
+Output the diagnosis, confidence score, medication suggestion, and recommendation in JSON format.`,
 });
 
 const imageBasedSkinConditionAnalysisFlow = ai.defineFlow(
