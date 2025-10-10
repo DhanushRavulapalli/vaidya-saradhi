@@ -115,8 +115,8 @@ export function ImageBasedAnalysisForm() {
           </label>
           <input id="image-upload" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
         </CardContent>
-        <CardFooter className="flex-col gap-4">
-          <Button type="submit" className="w-full" disabled={isLoading || !form.formState.isValid}>
+        <CardFooter className="justify-center">
+          <Button type="submit" disabled={isLoading || !form.formState.isValid}>
             {isLoading ? <Loader2 className="animate-spin" /> : <Sparkles />}
             Analyze Image
           </Button>
