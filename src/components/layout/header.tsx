@@ -48,7 +48,7 @@ export function AppHeader() {
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm lg:px-6">
       <Link href="/" className="flex items-center gap-2 font-bold">
-        <span className="text-xl">Seva AI</span>
+        <span className="text-xl">Vaidhya Saradhi</span>
       </Link>
       <nav className="ml-auto flex items-center gap-4 sm:gap-6">
         {menuItems.map((item) => (

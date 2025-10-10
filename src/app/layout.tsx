@@ -6,7 +6,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { ActivityProvider } from '@/context/activity-context';
 
 export const metadata: Metadata = {
-  title: 'Seva AI',
+  title: 'Vaidhya Saradhi',
   description: 'AI-First Rural Telemedicine Platform',
 };
 

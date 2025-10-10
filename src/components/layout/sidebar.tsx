@@ -39,8 +39,8 @@ export function AppSidebar() {
     <>
       <SidebarHeader>
         <div className="flex items-center gap-2">
-          <Image src="https://picsum.photos/seed/logo/32/32" alt="Seva AI Logo" width={32} height={32} className="text-primary" />
-          <h1 className="text-xl font-bold font-headline">Seva AI</h1>
+          <Image src="https://picsum.photos/seed/logo/32/32" alt="Vaidhya Saradhi Logo" width={32} height={32} className="text-primary" />
+          <h1 className="text-xl font-bold font-headline">Vaidhya Saradhi</h1>
         </div>
       </SidebarHeader>
       <SidebarContent>
