@@ -2,7 +2,9 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { ArrowLeft, Stethoscope } from 'lucide-react';
+import { textToSpeech } from '@/ai/flows/text-to-speech';
+import { ArrowLeft, Loader2, Stethoscope, Volume2 } from 'lucide-react';
+import { useState, useRef } from 'react';
 
 interface AIResultCardProps {
   title: string;
@@ -16,6 +18,46 @@ interface AIResultCardProps {
 
 export function AIResultCard({ title, diagnosis, confidence, howToHandle, medicationSuggestion, precautions, onReset }: AIResultCardProps) {
   const confidencePercent = Math.round(confidence * 100);
+  const [speakingSection, setSpeakingSection] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const handleSpeak = async (text: string, section: string) => {
+    if (speakingSection === section) {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }
+      setSpeakingSection(null);
+      return;
+    }
+
+    setSpeakingSection(section);
+    try {
+      const result = await textToSpeech(text);
+      if (result.media) {
+        if (audioRef.current) {
+          audioRef.current.pause();
+        }
+        const audio = new Audio(result.media);
+        audioRef.current = audio;
+        audio.play();
+        audio.onended = () => {
+          setSpeakingSection(null);
+        };
+      } else {
+        setSpeakingSection(null);
+      }
+    } catch (error) {
+      console.error('TTS failed:', error);
+      setSpeakingSection(null);
+    }
+  };
+  
+  const SpeakButton = ({ text, section }: { text: string; section: string }) => (
+    <Button variant="ghost" size="icon" onClick={() => handleSpeak(text, section)} className="h-6 w-6">
+      {speakingSection === section ? <Loader2 className="animate-spin" /> : <Volume2 />}
+    </Button>
+  );
 
   return (
     <Card>
@@ -37,20 +79,29 @@ export function AIResultCard({ title, diagnosis, confidence, howToHandle, medica
         </div>
         {howToHandle && (
           <div>
-            <h3 className="font-semibold text-lg">How to Handle</h3>
+            <div className="flex items-center gap-2">
+              <h3 className="font-semibold text-lg">How to Handle</h3>
+              <SpeakButton text={howToHandle} section="howToHandle" />
+            </div>
             <p>{howToHandle}</p>
           </div>
         )}
         {medicationSuggestion && (
           <div>
-            <h3 className="font-semibold text-lg">Medication Suggestion</h3>
+            <div className="flex items-center gap-2">
+              <h3 className="font-semibold text-lg">Medication Suggestion</h3>
+              <SpeakButton text={medicationSuggestion} section="medicationSuggestion" />
+            </div>
             <p>{medicationSuggestion}</p>
           </div>
         )}
         {precautions && (
             <div>
+              <div className="flex items-center gap-2">
                 <h3 className="font-semibold text-lg">Precautions & Next Steps</h3>
-                <p>{precautions}</p>
+                <SpeakButton text={precautions} section="precautions" />
+              </div>
+              <p>{precautions}</p>
             </div>
         )}
       </CardContent>
