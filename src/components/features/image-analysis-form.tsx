@@ -11,6 +11,7 @@ import { imageBasedSkinConditionAnalysis, ImageBasedSkinConditionAnalysisOutput 
 import { useToast } from '@/hooks/use-toast';
 import { AIResultCard } from '../ai-result-card';
 import { useActivity } from '@/context/activity-context';
+import Link from 'next/link';
 
 const formSchema = z.object({
   photoDataUri: z.string().min(1, 'Please upload an image.'),
@@ -98,10 +99,10 @@ export function ImageBasedAnalysisForm() {
           </CardTitle>
           <CardDescription>Upload a photo of a skin rash or other visual symptom for analysis.</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex justify-center">
           <label
             htmlFor="image-upload"
-            className="flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-border p-6 text-center hover:border-primary"
+            className="flex w-48 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-border p-6 text-center hover:border-primary"
           >
             {preview ? (
               <img src={preview} alt="Symptom preview" className="mx-auto h-24 w-24 rounded-md object-cover" />
@@ -114,7 +115,7 @@ export function ImageBasedAnalysisForm() {
           </label>
           <input id="image-upload" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
         </CardContent>
-        <CardFooter className="flex flex-col gap-4">
+        <CardFooter className="flex-col gap-4">
           <Button type="submit" className="w-full" disabled={isLoading || !form.formState.isValid}>
             {isLoading ? <Loader2 className="animate-spin" /> : <Sparkles />}
             Analyze Image
