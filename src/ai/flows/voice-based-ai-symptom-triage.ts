@@ -95,14 +95,26 @@ const voiceBasedAISymptomTriageFlow = ai.defineFlow(
   },
   async (input) => {
     
-    let response = await prompt(input);
+    let response = await ai.generate({
+      prompt: prompt.prompt,
+      model: prompt.model,
+      tools: prompt.tools,
+      config: prompt.config,
+      input: input,
+      output: prompt.output,
+    });
 
-    while (response.toolRequest) {
-      const toolResponse = await response.runTool();
-      response = await response.next(toolResponse);
+    while (true) {
+      const toolRequest = response.toolRequest();
+      if (!toolRequest) {
+        break; // Exit loop if there are no more tool requests
+      }
+
+      const toolResponse = await toolRequest.run();
+      response = await toolRequest.next(toolResponse);
     }
     
-    const output = response.output;
+    const output = response.output();
     if (!output) {
       throw new Error("Flow finished without generating a valid output.");
     }
