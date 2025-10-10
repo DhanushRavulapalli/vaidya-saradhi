@@ -9,6 +9,7 @@ import { VoiceBasedAISymptomTriageOutput, voiceBasedAISymptomTriage } from '@/ai
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Label } from '../ui/label';
 import { useActivity } from '@/context/activity-context';
+import Link from 'next/link';
 
 export function VoiceTriage() {
   const [isRecording, setIsRecording] = useState(false);
@@ -178,10 +179,10 @@ export function VoiceTriage() {
         <CardDescription>Describe your symptoms in your local language. We'll analyze them for you.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-4">
-        <div className='w-full space-y-2'>
+        <div className='w-full max-w-sm space-y-2 self-start'>
             <Label htmlFor='language-select' className='flex items-center gap-2 text-muted-foreground'><Languages size={16}/> Language</Label>
             <Select value={language} onValueChange={setLanguage}>
-                <SelectTrigger id='language-select'>
+                <SelectTrigger id='language-select' className='w-auto'>
                     <SelectValue placeholder="Select language" />
                 </SelectTrigger>
                 <SelectContent>
