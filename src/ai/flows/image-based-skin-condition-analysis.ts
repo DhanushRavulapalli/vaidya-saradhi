@@ -22,7 +22,7 @@ export type ImageBasedSkinConditionAnalysisInput = z.infer<typeof ImageBasedSkin
 const ImageBasedSkinConditionAnalysisOutputSchema = z.object({
   diagnosis: z.string().describe('A preliminary diagnosis of the skin condition.'),
   confidenceScore: z.number().describe('The confidence score (0-1) of the diagnosis.'),
-  medicationSuggestion: z.string().describe('A basic, over-the-counter medication suggestion.'),
+  medicationSuggestion: z.string().describe('A basic, over-the-counter medication suggestion, including how many times a day and for how many days it should be taken.'),
   recommendation: z.string().describe('The recommendation to consult a doctor.'),
 });
 export type ImageBasedSkinConditionAnalysisOutput = z.infer<typeof ImageBasedSkinConditionAnalysisOutputSchema>;
@@ -40,7 +40,7 @@ const prompt = ai.definePrompt({
   prompt: `You are a dermatologist specializing in diagnosing skin conditions from images.
 Analyze the provided image of a skin rash.
 Provide a preliminary diagnosis and a confidence score between 0 and 1.
-Also provide a basic, over-the-counter medication suggestion for the condition.
+Also provide a basic, over-the-counter medication suggestion for the condition. This suggestion should include the name of the medicine, how many times a day it should be taken, and for how many days.
 Finally, provide a clear recommendation to consult a doctor for a proper diagnosis and prescription.
 
 Image: {{media url=photoDataUri}}
