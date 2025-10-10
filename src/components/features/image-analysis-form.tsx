@@ -92,8 +92,8 @@ export function ImageBasedAnalysisForm() {
   return (
     <Card className="flex flex-col justify-between">
       <form onSubmit={form.handleSubmit(onSubmit)}>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+        <CardHeader className="text-center">
+          <CardTitle className="flex items-center justify-center gap-2">
             <Camera />
             Upload Symptoms
           </CardTitle>
