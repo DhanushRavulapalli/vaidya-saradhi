@@ -79,8 +79,8 @@ export default function RecordsPage() {
                     <CardContent>
                         <ul className="space-y-4">
                             {prescriptions.map(item => (
-                                <li key={item.id} className="p-3 border rounded-md bg-secondary/50">
-                                    <p className="font-semibold">{item.medicine}</p>
+                                <li key={item.id} className="p-4 border rounded-lg shadow-sm bg-card">
+                                    <p className="font-semibold text-card-foreground">{item.medicine}</p>
                                     <p className="text-sm text-muted-foreground">{item.dosage}</p>
                                 </li>
                             ))}
