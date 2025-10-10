@@ -49,7 +49,8 @@ const askFollowUpQuestionsTool = ai.defineTool({
 });
 
 export async function voiceBasedAISymptomTriage(input: VoiceBasedAISymptomTriageInput): Promise<VoiceBasedAISymptomTriageOutput> {
-  return voiceBasedAISymptomTriageFlow(input);
+  const flow = await ai.run('voiceBasedAISymptomTriageFlow', input);
+  return flow.output()!;
 }
 
 const prompt = ai.definePrompt({
@@ -82,21 +83,26 @@ const prompt = ai.definePrompt({
   `,
 });
 
-const voiceBasedAISymptomTriageFlow = ai.defineFlow(
+ai.defineFlow(
   {
     name: 'voiceBasedAISymptomTriageFlow',
     inputSchema: VoiceBasedAISymptomTriageInputSchema,
     outputSchema: VoiceBasedAISymptomTriageOutputSchema,
   },
   async (input) => {
+    
     let response = await prompt(input);
 
-    while (response.toolRequest) {
-      const toolResponse = await response.runTool();
-      response = await response.next(toolResponse);
+    while (true) {
+      if (response.toolRequest) {
+        const toolResponse = await response.runTool();
+        response = await response.next(toolResponse);
+      } else {
+        break;
+      }
     }
     
-    const output = response.output;
+    const output = response.output();
     if (!output) {
       throw new Error("Flow finished without generating a valid output.");
     }
