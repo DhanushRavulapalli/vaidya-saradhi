@@ -7,7 +7,7 @@
     --background: 48 67% 96%; /* #FAF8EE */
     --foreground: 224 71% 4%; /* A dark blue for better readability on light yellow */
 
-    --card: 0 0% 100%;
+    --card: 0 0% 100% / 0.7;
     --card-foreground: 224 71% 4%;
 
     --popover: 0 0% 100%;
@@ -28,7 +28,7 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 45 20% 85%;
+    --border: 45 20% 85% / 0.5;
     --input: 0 0% 100%;
     --ring: 45 100% 51%;
 
@@ -49,7 +49,7 @@
     --background: 224 71% 4%;
     --foreground: 48 67% 96%;
 
-    --card: 224 71% 6%;
+    --card: 224 71% 6% / 0.7;
     --card-foreground: 48 67% 96%;
 
     --popover: 224 71% 4%;
@@ -70,7 +70,7 @@
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 224 71% 12%;
+    --border: 224 71% 12% / 0.5;
     --input: 224_71%_12%;
     --ring: 45 100% 51%;
 
