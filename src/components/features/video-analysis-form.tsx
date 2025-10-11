@@ -27,7 +27,6 @@ export function VideoAnalysisForm() {
       setHasCameraPermission(true);
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        videoRef.current.play();
       }
       return stream;
     } catch (error) {
