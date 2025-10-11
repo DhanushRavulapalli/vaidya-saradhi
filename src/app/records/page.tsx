@@ -8,6 +8,7 @@ import placeholderImages from '@/lib/placeholder-images.json';
 import { useActivity } from "@/context/activity-context";
 import { Button } from "@/components/ui/button";
 import { Printer } from "lucide-react";
+import { MainLayout } from "@/components/layout/main-layout";
 
 const testReports = [
     { id: 1, date: "2023-10-24", type: "Urine Strip", result: "All parameters normal.", imageId: "urineStrip" },
@@ -27,7 +28,7 @@ export default function RecordsPage() {
     }
 
     return (
-        <>
+        <MainLayout>
             <style jsx global>{`
                 @media print {
                     body > * {
@@ -127,6 +128,6 @@ export default function RecordsPage() {
                     </Card>
                 </TabsContent>
             </Tabs>
-        </>
+        </MainLayout>
     );
 }

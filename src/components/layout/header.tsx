@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const menuItems = [
-  { href: "/", label: "AI Assistant", icon: Bot },
+  { href: "/home", label: "AI Assistant", icon: Bot },
   { href: "/diagnostics", label: "Diagnostic Tests", icon: FlaskConical },
   { href: "/consultation", label: "Consult a Doctor", icon: Stethoscope },
   { href: "/records", label: "Health Records", icon: FileText },
@@ -47,7 +47,7 @@ export function AppHeader() {
 
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm lg:px-6">
-      <Link href="/" className="flex items-center gap-2 font-bold">
+      <Link href="/home" className="flex items-center gap-2 font-bold">
         <span className="text-xl">Vaidhya Saradhi</span>
       </Link>
       <nav className="ml-auto flex items-center gap-4 sm:gap-6">
@@ -111,8 +111,10 @@ export function AppHeader() {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem>
-              <LogOut className="mr-2" />
-              <span>Log out</span>
+                <Link href="/login" className="flex items-center w-full">
+                    <LogOut className="mr-2" />
+                    <span>Log out</span>
+                </Link>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

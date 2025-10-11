@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { MainLayout } from '@/components/layout/main-layout';
 import { Toaster } from "@/components/ui/toaster"
 import { ThemeProvider } from '@/components/theme-provider';
 import { ActivityProvider } from '@/context/activity-context';
@@ -30,9 +29,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <ActivityProvider>
-            <MainLayout>
-              {children}
-            </MainLayout>
+            {children}
             <Toaster />
           </ActivityProvider>
         </ThemeProvider>
