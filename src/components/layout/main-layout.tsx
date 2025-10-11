@@ -2,8 +2,8 @@ import { AppHeader } from "./header"
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="bg-background min-h-screen">
-      <div className="fixed inset-0 -z-10">
+    <div className="min-h-screen">
+      <div className="fixed inset-0 -z-10 bg-transparent">
         <video
           autoPlay
           loop
