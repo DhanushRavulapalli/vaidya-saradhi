@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { ThemeProvider } from '@/components/theme-provider';
 import { ActivityProvider } from '@/context/activity-context';
+import { AppHeader } from '@/components/layout/header';
 
 export const metadata: Metadata = {
   title: 'Vaidhya Saradhi',
@@ -29,7 +30,10 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <ActivityProvider>
-            {children}
+            <div className="relative z-10 flex flex-col min-h-screen">
+              <AppHeader />
+              {children}
+            </div>
             <Toaster />
           </ActivityProvider>
         </ThemeProvider>

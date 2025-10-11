@@ -1,4 +1,3 @@
-import { AppHeader } from "./header"
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -13,12 +12,9 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       />
       <div className="fixed inset-0 bg-black/50 -z-10"></div>
       
-      <div className="relative z-10 flex flex-col min-h-screen">
-        <AppHeader />
-        <main className="flex-grow p-4 lg:p-6">
+      <main className="flex-grow p-4 lg:p-6">
           {children}
-        </main>
-      </div>
+      </main>
     </div>
   )
 }
