@@ -9,6 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 export function VideoAnalysisForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
+  const [isCameraOn, setIsCameraOn] = useState(false);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [recordedVideoUrl, setRecordedVideoUrl] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -17,32 +18,23 @@ export function VideoAnalysisForm() {
   const recordedChunksRef = useRef<Blob[]>([]);
   const { toast } = useToast();
 
-  const startLiveStream = useCallback(async () => {
+  const stopStream = useCallback(() => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
     }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-      streamRef.current = stream;
-      setHasCameraPermission(true);
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-      }
-      return stream;
-    } catch (error) {
-      console.error('Error accessing camera:', error);
-      setHasCameraPermission(false);
-      toast({
-        variant: 'destructive',
-        title: 'Camera Access Denied',
-        description: 'Please enable camera permissions in your browser settings to use this app.',
-      });
-      return null;
+    setIsCameraOn(false);
+    if(videoRef.current) {
+        videoRef.current.srcObject = null;
     }
-  }, [toast]);
+  }, []);
 
 
-  useEffect(() => {
+  const startLiveStream = useCallback(async () => {
+    if (streamRef.current) {
+      stopStream();
+    }
+    
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setHasCameraPermission(false);
       toast({
@@ -50,23 +42,50 @@ export function VideoAnalysisForm() {
         title: 'Camera Not Supported',
         description: 'Your browser does not support camera access.',
       });
-      return;
+      return null;
     }
-    
-    startLiveStream();
 
-    return () => {
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach(track => track.stop());
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      streamRef.current = stream;
+      setHasCameraPermission(true);
+      setIsCameraOn(true);
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
       }
+      return stream;
+    } catch (error) {
+      console.error('Error accessing camera:', error);
+      setHasCameraPermission(false);
+      setIsCameraOn(false);
+      toast({
+        variant: 'destructive',
+        title: 'Camera Access Denied',
+        description: 'Please enable camera permissions in your browser settings to use this app.',
+      });
+      return null;
     }
-  }, [startLiveStream, toast]);
+  }, [toast, stopStream]);
 
-  const handleStartRecording = () => {
-    if (streamRef.current) {
+
+  useEffect(() => {
+    // Cleanup stream when component unmounts
+    return () => {
+      stopStream();
+    }
+  }, [stopStream]);
+
+  const handleStartRecording = async () => {
+    let stream = streamRef.current;
+    if (!isCameraOn || !stream) {
+      stream = await startLiveStream();
+      if (!stream) return; // Could not get stream
+    }
+
+    if (stream) {
       // Use a common MIME type for web
       const options = { mimeType: 'video/webm' };
-      mediaRecorderRef.current = new MediaRecorder(streamRef.current, options);
+      mediaRecorderRef.current = new MediaRecorder(stream, options);
       recordedChunksRef.current = [];
 
       mediaRecorderRef.current.ondataavailable = (event) => {
@@ -79,6 +98,7 @@ export function VideoAnalysisForm() {
         const blob = new Blob(recordedChunksRef.current, { type: 'video/webm' });
         const url = URL.createObjectURL(blob);
         setRecordedVideoUrl(url);
+        stopStream();
       };
 
       mediaRecorderRef.current.start();
@@ -98,7 +118,8 @@ export function VideoAnalysisForm() {
       URL.revokeObjectURL(recordedVideoUrl);
     }
     setRecordedVideoUrl(null);
-    await startLiveStream();
+    setIsRecording(false);
+    stopStream();
   };
 
   const handleAnalyze = () => {
@@ -123,8 +144,17 @@ export function VideoAnalysisForm() {
         <CardDescription>Record a short video of your symptom (e.g., a tremor, cough, or limited movement).</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-4">
-        <div className="w-full max-w-md border-2 border-dashed rounded-lg p-2">
-          <video ref={videoRef} className="w-full aspect-video rounded-md" autoPlay muted playsInline src={recordedVideoUrl || undefined} loop={!!recordedVideoUrl} controls={!!recordedVideoUrl}/>
+        <div className="w-full max-w-md border-2 border-dashed rounded-lg p-2 bg-black">
+          <video 
+            ref={videoRef} 
+            className="w-full aspect-video rounded-md" 
+            autoPlay 
+            muted 
+            playsInline 
+            src={recordedVideoUrl || undefined} 
+            loop={!!recordedVideoUrl} 
+            controls={!!recordedVideoUrl}
+          />
         </div>
         {hasCameraPermission === false && (
           <Alert variant="destructive">
@@ -138,10 +168,20 @@ export function VideoAnalysisForm() {
       </CardContent>
       <CardFooter className="justify-center flex-wrap gap-2">
         {!recordedVideoUrl ? (
-            <Button onClick={isRecording ? handleStopRecording : handleStartRecording} disabled={hasCameraPermission !== true}>
-            {isRecording ? <Pause /> : <Play />}
-            {isRecording ? 'Stop Recording' : 'Start Recording'}
-            </Button>
+          <>
+            {!isCameraOn && !isRecording && (
+                <Button onClick={startLiveStream} disabled={hasCameraPermission === false}>
+                    <Camera />
+                    Turn on Camera
+                </Button>
+            )}
+            {isCameraOn && (
+              <Button onClick={isRecording ? handleStopRecording : handleStartRecording} disabled={hasCameraPermission !== true}>
+                {isRecording ? <Pause /> : <Play />}
+                {isRecording ? 'Stop Recording' : 'Start Recording'}
+              </Button>
+            )}
+          </>
         ) : (
             <>
                 <Button onClick={handleReset} variant="outline">Record Again</Button>
