@@ -10,7 +10,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           muted
           playsInline
           className="w-full h-full object-cover"
-          src="https://videos.pexels.com/video-files/18804005/18804005-hd_1920_1080_30fps.mp4"
+          src="https://videos.pexels.com/video-files/8006132/8006132-hd_1920_1080_25fps.mp4"
         />
         <div className="absolute inset-0 bg-black/50"></div>
       </div>
