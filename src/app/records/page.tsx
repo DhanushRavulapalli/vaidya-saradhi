@@ -9,8 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Printer, Loader2 } from "lucide-react";
 import { MainLayout } from "@/components/layout/main-layout";
 import { useTranslation } from "react-i18next";
-import { useCollection, useFirebase, useMemoFirebase } from "@/firebase";
+import { useCollection, useFirebase } from "@/firebase";
 import { collection, query, where } from "firebase/firestore";
+import { useMemo } from "react";
 
 export default function RecordsPage() {
     const { t } = useTranslation();
@@ -19,7 +20,7 @@ export default function RecordsPage() {
     const { firestore, user } = useFirebase();
     const { currentDiagnosticId } = useActivity();
 
-    const testReportsQuery = useMemoFirebase(() => {
+    const testReportsQuery = useMemo(() => {
         if (!firestore || !user?.uid || !currentDiagnosticId) return null;
         return query(
             collection(firestore, `users/${user.uid}/testReports`),
@@ -27,7 +28,7 @@ export default function RecordsPage() {
         );
     }, [firestore, user?.uid, currentDiagnosticId]);
 
-    const prescriptionsQuery = useMemoFirebase(() => {
+    const prescriptionsQuery = useMemo(() => {
         if (!firestore || !user?.uid || !currentDiagnosticId) return null;
         return query(
             collection(firestore, `users/${user.uid}/prescriptions`),
@@ -91,7 +92,7 @@ export default function RecordsPage() {
                         ) : testReports && testReports.length > 0 ? (
                             <div className="grid gap-4 md:grid-cols-2">
                                 {testReports.map(item => {
-                                    const img = getImage("skinRash"); // Using a generic image for the report
+                                    const img = getImage("skinRash");
                                     return (
                                         <Card key={item.id}>
                                             <CardHeader>

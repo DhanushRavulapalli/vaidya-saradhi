@@ -1,7 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import { useFirebase, useMemoFirebase } from '@/firebase';
+import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo } from 'react';
+import { useFirebase } from '@/firebase';
 import { collection, query, orderBy, limit, onSnapshot } from 'firebase/firestore';
 
 export type Activity = {
@@ -40,7 +40,7 @@ export const ActivityProvider = ({ children }: { children: ReactNode }) => {
 
   const { firestore, user, isUserLoading } = useFirebase();
 
-  const latestDiagnosticQuery = useMemoFirebase(() => {
+  const latestDiagnosticQuery = useMemo(() => {
     if (!firestore || !user?.uid) return null;
     return query(
       collection(firestore, `users/${user.uid}/diagnostics`),
