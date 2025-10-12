@@ -15,7 +15,7 @@ export function LoginForm() {
     }
 
     return (
-        <Card className="w-full max-w-sm">
+        <Card className="w-full max-w-sm bg-black/50 border-gray-500">
             <CardHeader className="text-center">
                 <CardTitle className="text-2xl text-white">Vaidhya Saradhi</CardTitle>
                 <CardDescription className="text-yellow-300">Welcome! Please login to continue.</CardDescription>
@@ -24,11 +24,11 @@ export function LoginForm() {
                 <CardContent>
                     <div className="space-y-4">
                         <div className="space-y-2">
-                            <Label htmlFor="userid">User ID</Label>
+                            <Label htmlFor="userid" className="text-white">User ID</Label>
                             <Input id="userid" placeholder="Enter your User ID" />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="password">Password</Label>
+                            <Label htmlFor="password" className="text-white">Password</Label>
                             <Input id="password" type="password" placeholder="Enter your password" />
                         </div>
                     </div>
