@@ -224,11 +224,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
-// @ts-ignore
-declare global {
-  interface Window {
-    recaptchaVerifier: RecaptchaVerifier;
-    grecaptcha: any;
-  }
-}
