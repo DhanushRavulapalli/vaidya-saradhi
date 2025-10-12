@@ -25,11 +25,11 @@ export function LoginForm() {
                     <div className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="userid" className="text-white">User ID</Label>
-                            <Input id="userid" placeholder="sarvajeeth" />
+                            <Input id="userid" placeholder="Enter your User ID" />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="password" className="text-white">Password</Label>
-                            <Input id="password" type="password" placeholder="dhanush" />
+                            <Input id="password" type="password" placeholder="Enter your password" />
                         </div>
                     </div>
                 </CardContent>
