@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser } from '@/firebase';
 import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
-import { Loader2, KeyRound, AtSign } from 'lucide-react';
+import { Loader2, KeyRound, Phone } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
-  email: z.string().email('Please enter a valid email address.'),
+  phone: z.string().min(10, 'Please enter a valid phone number.'),
   password: z.string().min(6, 'Password must be at least 6 characters.'),
 });
 
@@ -30,13 +30,12 @@ export default function LoginPage() {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      email: '',
+      phone: '',
       password: '',
     },
   });
 
   useEffect(() => {
-    // If a user object exists, they are logged in. Redirect to home.
     if (!isUserLoading && user) {
       router.push('/home');
     }
@@ -54,13 +53,16 @@ export default function LoginPage() {
 
     setIsSigningIn(true);
     try {
-        await initiateEmailSignIn(auth, data.email, data.password);
-        // The onAuthStateChanged listener in FirebaseClientProvider will handle the redirect.
+        // Note: In a real app, you'd use proper phone auth or lookup email from phone.
+        // For this demo, we'll create a synthetic email to work with email/password auth.
+        const syntheticEmail = `${data.phone}@phone.local`;
+        await initiateEmailSignIn(auth, syntheticEmail, data.password);
+        // The onAuthStateChanged listener will handle the redirect.
     } catch (error: any) {
         console.error("Sign-in failed:", error);
         toast({
             title: 'Sign-in Failed',
-            description: error.message || 'Please check your credentials and try again.',
+            description: 'Please check your credentials and try again.',
             variant: 'destructive',
         });
         setIsSigningIn(false);
@@ -99,14 +101,14 @@ export default function LoginPage() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
                 control={form.control}
-                name="email"
+                name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>Phone Number</FormLabel>
                     <FormControl>
                         <div className="relative">
-                            <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input placeholder="your@email.com" {...field} className="pl-10" />
+                            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input placeholder="9876543210" {...field} className="pl-10" />
                         </div>
                     </FormControl>
                     <FormMessage />
