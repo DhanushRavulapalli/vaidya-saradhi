@@ -13,19 +13,18 @@ import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 
 const languages = [
-    { code: 'en-US', name: 'English (US)' },
-    { code: 'hi-IN', name: 'Hindi' },
-    { code: 'te-IN', name: 'Telugu' },
+    { code: 'en', name: 'English' },
+    { code: 'hi', name: 'Hindi' },
+    { code: 'te', name: 'Telugu' },
 ];
 
 export function VoiceTriage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [isRecording, setIsRecording] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<VoiceBasedAISymptomTriageOutput | null>(null);
   const [audioDataUri, setAudioDataUri] = useState<string | null>(null);
   const [transcribedText, setTranscribedText] = useState<string>('');
-  const [language, setLanguage] = useState('en-US'); 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const { toast } = useToast();
@@ -66,7 +65,7 @@ export function VoiceTriage() {
       mediaRecorderRef.current = mediaRecorder;
 
       const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
-      recognition.lang = language;
+      recognition.lang = i18n.language;
       recognition.interimResults = true;
       
       recognition.onresult = (event) => {
@@ -133,7 +132,7 @@ export function VoiceTriage() {
     try {
       const result = await voiceBasedAISymptomTriage({
         voiceDataUri: audioDataUri,
-        language: language,
+        language: i18n.language,
         transcribedText,
       });
       setAnalysisResult(result);
@@ -177,7 +176,7 @@ export function VoiceTriage() {
         howToHandle={analysisResult.howToHandle}
         medicationSuggestion={analysisResult.medicationSuggestion}
         precautions={analysisResult.precautions}
-        language={language}
+        language={i18n.language}
         onReset={handleReset}
       />
     );
@@ -195,7 +194,7 @@ export function VoiceTriage() {
       <CardContent className="flex flex-col items-center gap-4">
         <div className='w-full max-w-sm space-y-2'>
             <Label htmlFor='language-select' className='flex items-center gap-2 text-muted-foreground'><Languages size={16}/> {t('Language')}</Label>
-            <Select value={language} onValueChange={setLanguage}>
+            <Select value={i18n.language} onValueChange={(value) => i18n.changeLanguage(value)}>
                 <SelectTrigger id='language-select' className="w-full md:w-1/2">
                     <SelectValue placeholder={t('Select language')} />
                 </SelectTrigger>
