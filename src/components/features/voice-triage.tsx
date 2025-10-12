@@ -193,11 +193,28 @@ export function VoiceTriage() {
                 </SelectTrigger>
                 <SelectContent>
                     <SelectItem value="en-US">English (US)</SelectItem>
-                    <SelectItem value="hi-IN">Hindi</SelectItem>
+                    <SelectItem value="as-IN">Assamese</SelectItem>
                     <SelectItem value="bn-IN">Bengali</SelectItem>
-                    <SelectItem value="te-IN">Telugu</SelectItem>
+                    <SelectItem value="brx-IN">Bodo</SelectItem>
+                    <SelectItem value="doi-IN">Dogri</SelectItem>
+                    <SelectItem value="gu-IN">Gujarati</SelectItem>
+                    <SelectItem value="hi-IN">Hindi</SelectItem>
+                    <SelectItem value="kn-IN">Kannada</SelectItem>
+                    <SelectItem value="ks-IN">Kashmiri</SelectItem>
+                    <SelectItem value="kok-IN">Konkani</SelectItem>
+                    <SelectItem value="mai-IN">Maithili</SelectItem>
+                    <SelectItem value="ml-IN">Malayalam</SelectItem>
+                    <SelectItem value="mni-IN">Manipuri</SelectItem>
                     <SelectItem value="mr-IN">Marathi</SelectItem>
+                    <SelectItem value="ne-IN">Nepali</SelectItem>
+                    <SelectItem value="or-IN">Odia</SelectItem>
+                    <SelectItem value="pa-IN">Punjabi</SelectItem>
+                    <SelectItem value="sa-IN">Sanskrit</SelectItem>
+                    <SelectItem value="sat-IN">Santali</SelectItem>
+                    <SelectItem value="sd-IN">Sindhi</SelectItem>
                     <SelectItem value="ta-IN">Tamil</SelectItem>
+                    <SelectItem value="te-IN">Telugu</SelectItem>
+                    <SelectItem value="ur-IN">Urdu</SelectItem>
                 </SelectContent>
             </Select>
         </div>
