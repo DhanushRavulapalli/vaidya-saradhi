@@ -10,7 +10,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const SendDoctorSummaryEmailInputSchema = z.object({
+export const SendDoctorSummaryEmailInputSchema = z.object({
   summary: z.string().describe("The AI-generated case summary."),
   notes: z.string().optional().describe("Additional notes from the user."),
 });
