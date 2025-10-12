@@ -63,7 +63,7 @@ export default function LoginPage() {
         console.error("Sign-in failed:", error);
         toast({
             title: 'Sign-in Failed',
-            description: 'Please check your credentials and try again.',
+            description: error.message || 'Please check your credentials and try again.',
             variant: 'destructive',
         });
         setIsSigningIn(false);

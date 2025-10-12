@@ -4,7 +4,6 @@ import {
   signInAnonymously,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  // Assume getAuth and app are initialized elsewhere
 } from 'firebase/auth';
 
 /** Initiate anonymous sign-in (non-blocking). */
@@ -21,9 +20,32 @@ export function initiateEmailSignUp(authInstance: Auth, email: string, password:
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
 
-/** Initiate email/password sign-in (non-blocking). */
+/** 
+ * Initiates email/password sign-in. If the user does not exist, it automatically
+ * creates a new user account with the same credentials.
+ */
 export function initiateEmailSignIn(authInstance: Auth, email: string, password: string): Promise<void> {
-  // CRITICAL: Call signInWithEmailAndPassword directly. Do NOT use 'await signInWithEmailAndPassword(...)'.
-  // Return the promise to allow the caller to handle success/failure.
-  return signInWithEmailAndPassword(authInstance, email, password).then(() => {});
+  return signInWithEmailAndPassword(authInstance, email, password)
+    .then(() => {
+      // Sign-in successful
+    })
+    .catch((error) => {
+      // If sign-in fails, check if it's because the user doesn't exist.
+      // Firebase can return 'auth/user-not-found' or 'auth/invalid-credential'. We'll catch both.
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+        // User doesn't exist, so create a new account.
+        return createUserWithEmailAndPassword(authInstance, email, password)
+          .then(() => {
+            // Sign-up and subsequent sign-in successful.
+          })
+          .catch((signUpError) => {
+            // If sign-up also fails, re-throw the error to be handled by the caller.
+            console.error("Sign-up failed after sign-in attempt:", signUpError);
+            throw signUpError;
+          });
+      } else {
+        // For other errors (e.g., wrong password), re-throw the original error.
+        throw error;
+      }
+    }).then(() => {});
 }
