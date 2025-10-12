@@ -2,7 +2,6 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
 import placeholderImages from '@/lib/placeholder-images.json';
 import { useActivity } from "@/context/activity-context";
@@ -15,7 +14,6 @@ import { collection, query, where } from "firebase/firestore";
 
 export default function RecordsPage() {
     const { t } = useTranslation();
-    const { aiDiagnoses } = useActivity();
     const getImage = (id: string | null) => placeholderImages.placeholderImages.find(img => img.id === id);
 
     const { firestore, user } = useFirebase();
@@ -74,34 +72,11 @@ export default function RecordsPage() {
                     }
                 }
             `}</style>
-            <Tabs defaultValue="diagnoses" className="w-full">
-                <TabsList className="grid w-full grid-cols-3 print:hidden">
-                    <TabsTrigger value="diagnoses">{t('AI Diagnoses')}</TabsTrigger>
+            <Tabs defaultValue="reports" className="w-full">
+                <TabsList className="grid w-full grid-cols-2 print:hidden">
                     <TabsTrigger value="reports">{t('Test Reports')}</TabsTrigger>
                     <TabsTrigger value="prescriptions">{t('Prescriptions')}</TabsTrigger>
                 </TabsList>
-                <TabsContent value="diagnoses">
-                    <div className="grid gap-4 mt-4 md:grid-cols-2">
-                        {aiDiagnoses.map(item => {
-                            const img = getImage(item.imageId);
-                            return (
-                                <Card key={item.id}>
-                                    <CardHeader>
-                                        <CardTitle>{t(item.type)}</CardTitle>
-                                        <CardDescription>{item.date}</CardDescription>
-                                    </CardHeader>
-                                    <CardContent className="flex items-start gap-4">
-                                        {img && <Image data-ai-hint={img.imageHint} src={img.imageUrl} alt={img.description} width={80} height={80} className="rounded-md object-cover" />}
-                                        <div>
-                                            <p className="font-semibold">{t('Result')}:</p>
-                                            <Badge variant="secondary">{item.result}</Badge>
-                                        </div>
-                                    </CardContent>
-                                </Card>
-                            )
-                        })}
-                    </div>
-                </TabsContent>
                 <TabsContent value="reports">
                     <Card className="mt-4">
                         <CardHeader>
