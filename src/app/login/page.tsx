@@ -3,8 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser } from '@/firebase';
-import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
-import { Loader2, KeyRound, Phone } from 'lucide-react';
+import { Loader2, KeyRound, Phone, ShieldCheck } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -13,28 +12,39 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult } from 'firebase/auth';
 
-const formSchema = z.object({
-  phone: z.string().min(10, 'Please enter a valid phone number.'),
-  password: z.string().min(6, 'Password must be at least 6 characters.'),
+const phoneFormSchema = z.object({
+  phone: z.string().min(10, 'Please enter a valid 10-digit phone number.').max(10, 'Please enter a valid 10-digit phone number.'),
 });
 
-type FormValues = z.infer<typeof formSchema>;
+const otpFormSchema = z.object({
+  otp: z.string().min(6, 'OTP must be 6 digits.').max(6, 'OTP must be 6 digits.'),
+});
+
 
 export default function LoginPage() {
   const router = useRouter();
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
-  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const { toast } = useToast();
 
-  const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+  const phoneForm = useForm<{phone: string}>({
+    resolver: zodResolver(phoneFormSchema),
     defaultValues: {
       phone: '8008992170',
-      password: 'dhanush',
     },
   });
+
+  const otpForm = useForm<{otp: string}>({
+    resolver: zodResolver(otpFormSchema),
+    defaultValues: {
+      otp: '',
+    },
+  });
+
 
   useEffect(() => {
     if (!isUserLoading && user) {
@@ -42,7 +52,20 @@ export default function LoginPage() {
     }
   }, [user, isUserLoading, router]);
 
-  const onSubmit = async (data: FormValues) => {
+  // Set up reCAPTCHA verifier
+  useEffect(() => {
+    if (auth) {
+      window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+        'size': 'invisible',
+        'callback': (response: any) => {
+          // reCAPTCHA solved, allow signInWithPhoneNumber.
+        }
+      });
+    }
+  }, [auth]);
+
+
+  const onRequestOtp = async (data: {phone: string}) => {
     if (!auth) {
         toast({
             title: 'Authentication service not ready',
@@ -52,24 +75,65 @@ export default function LoginPage() {
         return;
     }
 
-    setIsSigningIn(true);
+    setIsLoading(true);
     try {
-        // Note: In a real app, you'd use proper phone auth or lookup email from phone.
-        // For this demo, we'll create a synthetic email to work with email/password auth.
-        const syntheticEmail = `${data.phone}@phone.local`;
-        await initiateEmailSignIn(auth, syntheticEmail, data.password);
-        // The onAuthStateChanged listener will handle the redirect.
-    } catch (error: any) {
-        console.error("Sign-in failed:", error);
+        const fullPhoneNumber = `+91${data.phone}`;
+        const appVerifier = window.recaptchaVerifier;
+        const confirmation = await signInWithPhoneNumber(auth, fullPhoneNumber, appVerifier);
+        setConfirmationResult(confirmation);
         toast({
-            title: 'Sign-in Failed',
-            description: error.message || 'Please check your credentials and try again.',
+            title: 'OTP Sent',
+            description: 'A verification code has been sent to your phone number.',
+        });
+    } catch (error: any) {
+        console.error("OTP send failed:", error);
+        toast({
+            title: 'OTP Send Failed',
+            description: error.message || 'Could not send verification code. Please try again.',
             variant: 'destructive',
         });
-        setIsSigningIn(false);
+        // Reset reCAPTCHA to allow retries
+        if(window.recaptchaVerifier) {
+            window.recaptchaVerifier.render().then((widgetId: any) => {
+                // @ts-ignore
+                grecaptcha.reset(widgetId);
+            });
+        }
+    } finally {
+        setIsLoading(false);
     }
   };
   
+  const onVerifyOtp = async (data: {otp: string}) => {
+    if (!confirmationResult) {
+        toast({
+            title: 'Verification Failed',
+            description: 'Please request an OTP first.',
+            variant: 'destructive',
+        });
+        return;
+    }
+    setIsLoading(true);
+    try {
+        await confirmationResult.confirm(data.otp);
+        // User is signed in. The onAuthStateChanged listener will handle the redirect.
+        toast({
+          title: 'Success!',
+          description: 'You have been successfully signed in.',
+        });
+    } catch (error: any) {
+        console.error("OTP verification failed:", error);
+        toast({
+            title: 'Verification Failed',
+            description: error.message || 'The OTP is incorrect. Please try again.',
+            variant: 'destructive',
+        });
+    } finally {
+        setIsLoading(false);
+    }
+  };
+
+
   if (isUserLoading || user) {
       return (
           <div className="relative flex flex-col items-center justify-center min-h-screen bg-cover bg-center text-white"
@@ -95,55 +159,78 @@ export default function LoginPage() {
       <Card className="w-full max-w-sm z-10">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">Vaidhya Saradhi</CardTitle>
-          <CardDescription>Sign in to access your health assistant</CardDescription>
+          <CardDescription>Sign in or create an account</CardDescription>
         </CardHeader>
         <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="phone"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Phone Number</FormLabel>
-                    <FormControl>
-                        <div className="relative">
-                            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input placeholder="9876543210" {...field} className="pl-10" />
-                        </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
-                    <FormControl>
-                        <div className="relative">
-                            <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input type="password" placeholder="••••••••" {...field} className="pl-10" />
-                        </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" className="w-full" disabled={isSigningIn}>
-                {isSigningIn && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Sign In
-              </Button>
-            </form>
-          </Form>
+          {!confirmationResult ? (
+            <Form {...phoneForm}>
+              <form onSubmit={phoneForm.handleSubmit(onRequestOtp)} className="space-y-4">
+                <FormField
+                  control={phoneForm.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone Number</FormLabel>
+                      <FormControl>
+                          <div className="relative">
+                              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                              <Input placeholder="9876543210" {...field} className="pl-10" />
+                          </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                  {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck />}
+                  Send OTP
+                </Button>
+              </form>
+            </Form>
+          ) : (
+             <Form {...otpForm}>
+              <form onSubmit={otpForm.handleSubmit(onVerifyOtp)} className="space-y-4">
+                <FormField
+                  control={otpForm.control}
+                  name="otp"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Verification Code</FormLabel>
+                      <FormControl>
+                          <div className="relative">
+                              <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                              <Input placeholder="123456" {...field} className="pl-10" />
+                          </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className='flex gap-2'>
+                    <Button variant="outline" className="w-full" onClick={() => setConfirmationResult(null)}>
+                        Change Number
+                    </Button>
+                    <Button type="submit" className="w-full" disabled={isLoading}>
+                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Verify OTP
+                    </Button>
+                </div>
+              </form>
+            </Form>
+          )}
         </CardContent>
         <CardFooter className="flex justify-center text-xs">
-            <p>Don't have an account? <a href="#" className="text-primary hover:underline">Sign up</a></p>
+            <p>Enter your phone number to sign in or sign up.</p>
         </CardFooter>
       </Card>
+      <div id="recaptcha-container"></div>
     </div>
   );
 }
 
+// @ts-ignore
+declare global {
+  interface Window {
+    recaptchaVerifier: RecaptchaVerifier;
+  }
+}
