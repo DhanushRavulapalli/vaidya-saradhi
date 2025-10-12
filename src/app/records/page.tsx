@@ -13,6 +13,28 @@ import { useCollection, useFirebase } from "@/firebase";
 import { collection, query, where } from "firebase/firestore";
 import { useMemo } from "react";
 import { AppHeader } from "@/components/layout/header";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+type MedicationInfo = {
+    name: string;
+    instructions: string;
+};
+
+// Helper function to parse the medication string
+const parseMedication = (medString: string): MedicationInfo => {
+    if (!medString) return { name: "N/A", instructions: "No information provided." };
+
+    const parts = medString.split(',');
+    if (parts.length > 1) {
+        // Assume the first part is the name and the rest is instructions
+        const name = parts[0].trim();
+        const instructions = parts.slice(1).join(',').trim();
+        return { name, instructions };
+    }
+    // If there's no comma, assume the whole string is the medication name
+    return { name: medString, instructions: "Please follow doctor's advice." };
+};
+
 
 export default function RecordsPage() {
     const { t } = useTranslation();
@@ -71,7 +93,7 @@ export default function RecordsPage() {
                             box-shadow: none !important;
                         }
                         .printable-item {
-                            border: 1px solid #f3f4f6 !important;
+                            border-bottom: 1px solid #f3f4f6 !important;
                         }
                     }
                 `}</style>
@@ -131,13 +153,27 @@ export default function RecordsPage() {
                                         <Loader2 className="animate-spin" />
                                     </div>
                                 ) : prescriptions && prescriptions.length > 0 ? (
-                                    <ul className="space-y-4">
-                                        {prescriptions.map(item => (
-                                            <li key={item.id} className="p-4 border rounded-lg shadow-sm bg-card printable-item">
-                                                <p className="font-semibold text-card-foreground">{t(item.meds.join(', '))}</p>
-                                            </li>
-                                        ))}
-                                    </ul>
+                                    <Table>
+                                        <TableHeader>
+                                            <TableRow>
+                                                <TableHead>Medication</TableHead>
+                                                <TableHead>Dosage & Instructions</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {prescriptions.flatMap(item => 
+                                                item.meds.map((medString: string, index: number) => {
+                                                    const { name, instructions } = parseMedication(medString);
+                                                    return (
+                                                        <TableRow key={`${item.id}-${index}`} className="printable-item">
+                                                            <TableCell className="font-semibold">{t(name)}</TableCell>
+                                                            <TableCell>{t(instructions)}</TableCell>
+                                                        </TableRow>
+                                                    )
+                                                })
+                                            )}
+                                        </TableBody>
+                                    </Table>
                                 ) : (
                                     <p>No AI-recommended prescriptions found for this diagnosis.</p>
                                 )}
