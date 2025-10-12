@@ -11,7 +11,6 @@ import { collection, serverTimestamp } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { interpretTestResults, InterpretTestResultsOutput } from '@/ai/flows/diagnostic-test-result-interpretation';
 import { useToast } from '@/hooks/use-toast';
 import { AIResultCard } from '../ai-result-card';
@@ -22,7 +21,6 @@ import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Alert, AlertTitle, AlertDescription } from '../ui/alert';
 
 const formSchema = z.object({
-  testType: z.string().min(1, 'Please select a test type.'),
   testImage: z.string().min(1, 'Please upload an image of the test result.'),
 });
 
@@ -47,7 +45,6 @@ export function DiagnosticTestForm() {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      testType: '',
       testImage: '',
     },
     mode: 'onChange',
@@ -168,7 +165,7 @@ export function DiagnosticTestForm() {
       });
       
       // Then, run the AI interpretation
-      const result = await interpretTestResults(data);
+      const result = await interpretTestResults({testImage: data.testImage});
       setAnalysisResult(result);
 
       toast({
@@ -223,29 +220,6 @@ export function DiagnosticTestForm() {
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="testType"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('Test Type')}</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder={t('Select a test type')} />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="Urine Strip">{t('Urine Strip')}</SelectItem>
-                      <SelectItem value="Glucometer">{t('Glucometer')}</SelectItem>
-                      <SelectItem value="BP Monitor">{t('BP Monitor')}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
             <FormField
               control={form.control}
               name="testImage"
@@ -325,7 +299,3 @@ export function DiagnosticTestForm() {
     </Card>
   );
 }
-
-    
-
-    

@@ -1,3 +1,4 @@
+
 // DiagnosticTestResultInterpretation Story: As a user, I want to be able to scan the results of a low-cost diagnostic test (e.g., urine strip), so the AI can interpret the results and update my health record.
 
 'use server';
@@ -14,11 +15,10 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const InterpretTestResultsInputSchema = z.object({
-  testType: z.string().describe('The type of diagnostic test performed (e.g., urine strip, glucometer).'),
   testImage: z
     .string()
     .describe(
-      'A photo of the diagnostic test results, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.' // Corrected typo here
+      "A photo of the diagnostic test results, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'." // Corrected typo here
     ),
 });
 export type InterpretTestResultsInput = z.infer<typeof InterpretTestResultsInputSchema>;
@@ -42,13 +42,14 @@ const prompt = ai.definePrompt({
   name: 'interpretTestResultsPrompt',
   input: {schema: InterpretTestResultsInputSchema},
   output: {schema: InterpretTestResultsOutputSchema},
-  prompt: `You are an AI assistant specialized in interpreting diagnostic test results. Analyze the provided image of a {{testType}}.
+  prompt: `You are an AI assistant specialized in interpreting diagnostic test results. Analyze the provided image.
 Your task is to:
-1. Provide an 'interpretation' of the test results, including specific values if visible in the image.
-2. Provide a 'confidenceScore' for the interpretation (0-1).
-3. Provide 'howToHandle' instructions based on the results.
-4. Provide a basic 'medicationSuggestion' if applicable. This suggestion must include the name of the medicine, how many times a day it should be taken, and for how many days.
-5. Provide 'precautions' and next steps. This field must include a clear statement that the user should consult a doctor for a definitive diagnosis and treatment plan.
+1. First, identify the type of diagnostic test from the image (e.g., urine strip, glucometer, BP monitor).
+2. Then, provide an 'interpretation' of the test results, including specific values if visible in the image.
+3. Provide a 'confidenceScore' for the interpretation (0-1).
+4. Provide 'howToHandle' instructions based on the results.
+5. Provide a basic 'medicationSuggestion' if applicable. This suggestion must include the name of the medicine, how many times a day it should be taken, and for how many days.
+6. Provide 'precautions' and next steps. This field must include a clear statement that the user should consult a doctor for a definitive diagnosis and treatment plan.
 
 Test Image: {{media url=testImage}}
 
