@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useRef, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
@@ -161,6 +162,14 @@ export function ImageBasedAnalysisForm() {
           createdAt: serverTimestamp(),
         });
         setLatestDiagnostic(newDiagDoc.id, result.diagnosis);
+
+        const reportsCollection = collection(firestore, `users/${user.uid}/testReports`);
+        await addDocumentNonBlocking(reportsCollection, {
+            diagId: newDiagDoc.id,
+            fileMeta: { name: 'Skin Analysis Image', type: 'image/jpeg', size: data.photoDataUri.length },
+            createdAt: serverTimestamp(),
+            testImage: data.photoDataUri, // Save the image data URI
+        });
       }
 
     } catch (error) {
@@ -273,3 +282,5 @@ export function ImageBasedAnalysisForm() {
     </Card>
   );
 }
+
+    

@@ -121,6 +121,7 @@ export function DiagnosticTestForm() {
         const dataUri = canvas.toDataURL('image/jpeg');
         setPreview(dataUri);
         form.setValue('testImage', dataUri, { shouldValidate: true });
+        setFileInfo({ name: 'camera-capture.jpg', type: 'image/jpeg', size: dataUri.length });
         setCameraMode(false);
         stopCamera();
       }
@@ -162,6 +163,7 @@ export function DiagnosticTestForm() {
           diagId: currentDiagnosticId,
           fileMeta: fileInfo,
           createdAt: serverTimestamp(),
+          testImage: data.testImage, // Save the image data URI
       });
       
       // Then, run the AI interpretation
@@ -299,3 +301,5 @@ export function DiagnosticTestForm() {
     </Card>
   );
 }
+
+    

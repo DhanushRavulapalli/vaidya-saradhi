@@ -4,7 +4,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Image from "next/image";
-import placeholderImages from '@/lib/placeholder-images.json';
 import { useActivity } from "@/context/activity-context";
 import { Button } from "@/components/ui/button";
 import { Printer, Loader2 } from "lucide-react";
@@ -17,8 +16,7 @@ import { AppHeader } from "@/components/layout/header";
 
 export default function RecordsPage() {
     const { t } = useTranslation();
-    const getImage = (id: string | null) => placeholderImages.placeholderImages.find(img => img.id === id);
-
+    
     const { firestore, user } = useFirebase();
     const { currentDiagnosticId } = useActivity();
 
@@ -96,7 +94,6 @@ export default function RecordsPage() {
                             ) : testReports && testReports.length > 0 ? (
                                 <div className="grid gap-4 md:grid-cols-2">
                                     {testReports.map(item => {
-                                        const img = getImage("skinRash");
                                         return (
                                             <Card key={item.id}>
                                                 <CardHeader>
@@ -104,7 +101,7 @@ export default function RecordsPage() {
                                                     <CardDescription>{new Date(item.createdAt).toLocaleDateString()}</CardDescription>
                                                 </CardHeader>
                                                 <CardContent className="space-y-2">
-                                                    {img && <Image data-ai-hint={img.imageHint} src={img.imageUrl} alt={img.description} width={200} height={100} className="rounded-md object-contain border p-2 mt-2" />}
+                                                    {item.testImage && <Image src={item.testImage} alt={item.fileMeta?.name || 'Uploaded test image'} width={200} height={100} className="rounded-md object-contain border p-2 mt-2" />}
                                                 </CardContent>
                                             </Card>
                                         )
@@ -152,3 +149,5 @@ export default function RecordsPage() {
         </>
     );
 }
+
+    
