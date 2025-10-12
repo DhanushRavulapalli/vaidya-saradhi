@@ -1,0 +1,124 @@
+'use client';
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Stethoscope, Video, Phone, MessageSquare, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { MainLayout } from '@/components/layout/main-layout';
+import { useTranslation } from "react-i18next";
+import { useState } from "react";
+import { sendDoctorSummaryEmail } from "@/ai/flows/send-email";
+import { useToast } from "@/hooks/use-toast";
+
+
+const mockSummary = "Patient reported symptoms of persistent cough and mild fever for 3 days. Preliminary AI analysis suggests a Common Cold with 85% confidence. No visual abnormalities were reported. Patient has no known allergies or prior serious conditions.";
+
+export function ConsultationClientPage() {
+    const { t } = useTranslation();
+    const [notes, setNotes] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    const { toast } = useToast();
+
+    // Replace with the actual doctor's WhatsApp number
+    const doctorWhatsAppNumber = "7287979868";
+    const whatsappLink = `https://wa.me/${doctorWhatsAppNumber}`;
+    const voiceCallLink = `tel:${doctorWhatsAppNumber}`;
+
+    const handleSubmit = async () => {
+        setIsLoading(true);
+        try {
+            await sendDoctorSummaryEmail({ summary: mockSummary, notes });
+            toast({
+                title: "Report Submitted",
+                description: "The case summary has been sent to the doctor.",
+            });
+        } catch (error) {
+            console.error("Failed to send email:", error);
+            toast({
+                title: "Submission Failed",
+                description: "Something went wrong. Please try again.",
+                variant: "destructive",
+            });
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    return (
+        <MainLayout>
+            <div className="grid gap-6 md:grid-cols-2">
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <Stethoscope />
+                            {t('Request Telemedicine Session')}
+                        </CardTitle>
+                        <CardDescription>
+                            {t('Request Telemedicine Session Description')}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div>
+                            <Label>{t('AI-Generated Case Summary')}</Label>
+                            <div className="mt-2 rounded-lg border bg-secondary p-3 text-sm text-secondary-foreground">
+                                {t(mockSummary)}
+                            </div>
+                        </div>
+                        <div>
+                            <Label htmlFor="notes">{t('Additional Notes (Optional)')}</Label>
+                            <Textarea 
+                                id="notes" 
+                                placeholder={t('Additional Notes Placeholder')} 
+                                className="mt-2"
+                                value={notes}
+                                onChange={(e) => setNotes(e.target.value)}
+                             />
+                        </div>
+                    </CardContent>
+                    <CardFooter>
+                        <Button className="w-full" onClick={handleSubmit} disabled={isLoading}>
+                            {isLoading ? <Loader2 className="animate-spin" /> : <Stethoscope />}
+                            {t('Submit to Doctor')}
+                        </Button>
+                    </CardFooter>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{t('Start Your Consultation')}</CardTitle>
+                        <CardDescription>{t('Start Your Consultation Description')}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-4">
+                        <Link href={whatsappLink} target="_blank" rel="noopener noreferrer">
+                            <Button variant="outline" size="lg" className="w-full justify-start h-16">
+                                <Video className="mr-4 text-primary" />
+                                <div className="text-left">
+                                    <p className="font-semibold">{t('Video Call')}</p>
+                                    <p className="text-xs text-muted-foreground">{t('Video Call Description')}</p>
+                                </div>
+                            </Button>
+                        </Link>
+                        <Link href={voiceCallLink}>
+                            <Button variant="outline" size="lg" className="w-full justify-start h-16">
+                                <Phone className="mr-4 text-primary" />
+                                <div className="text-left">
+                                    <p className="font-semibold">{t('Voice Call')}</p>
+                                    <p className="text-xs text-muted-foreground">{t('Voice Call Description')}</p>
+                                </div>
+                            </Button>
+                        </Link>
+                        <Link href={whatsappLink} target="_blank" rel="noopener noreferrer">
+                            <Button variant="outline" size="lg" className="w-full justify-start h-16">
+                                <MessageSquare className="mr-4 text-primary" />
+                                <div className="text-left">
+                                    <p className="font-semibold">{t('Chat with Doctor')}</p>
+                                    <p className="text-xs text-muted-foreground">{t('Chat with Doctor Description')}</p>
+                                </div>
+                            </Button>
+                        </Link>
+                    </CardContent>
+                </Card>
+            </div>
+        </MainLayout>
+    );
+}
