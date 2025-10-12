@@ -1,3 +1,4 @@
+
 'use client';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,15 +12,20 @@ import { sendDoctorSummaryEmail } from "@/ai/flows/send-email";
 import { useToast } from "@/hooks/use-toast";
 import type { SendDoctorSummaryEmailInput } from "@/ai/schemas/send-email-schema";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useActivity } from "@/context/activity-context";
 
-
-const mockSummary = "Patient reported symptoms of persistent cough and mild fever for 3 days. Preliminary AI analysis suggests a Common Cold with 85% confidence. No visual abnormalities were reported. Patient has no known allergies or prior serious conditions.";
 
 export function ConsultationClientPage() {
     const { t } = useTranslation();
     const [isLoading, setIsLoading] = useState(false);
     const [selectedVillage, setSelectedVillage] = useState('a');
     const { toast } = useToast();
+    const { primaryDisease } = useActivity();
+
+    const caseSummary = primaryDisease 
+        ? `Patient's preliminary AI diagnosis suggests: ${primaryDisease}. Please review the case for further details.`
+        : t('Please get an AI analysis on the home page first.');
+
 
     // Replace with the actual doctor's WhatsApp number
     const doctorWhatsAppNumber = "7287979868";
@@ -29,9 +35,17 @@ export function ConsultationClientPage() {
     const voiceCallLink = `tel:${doctorPhoneNumber}`;
 
     const handleSubmit = async () => {
+        if (!primaryDisease) {
+            toast({
+                title: "No Summary Available",
+                description: "Please get an AI analysis on the home page first.",
+                variant: "destructive",
+            });
+            return;
+        }
         setIsLoading(true);
         try {
-            const input: SendDoctorSummaryEmailInput = { summary: mockSummary, notes: '' };
+            const input: SendDoctorSummaryEmailInput = { summary: caseSummary, notes: '' };
             await sendDoctorSummaryEmail(input);
             toast({
                 title: "Report Submitted",
@@ -78,12 +92,12 @@ export function ConsultationClientPage() {
                         <div>
                             <Label>{t('AI-Generated Case Summary')}</Label>
                             <div className="mt-2 rounded-lg border bg-secondary p-3 text-sm text-secondary-foreground">
-                                {t(mockSummary)}
+                                {t(caseSummary)}
                             </div>
                         </div>
                     </CardContent>
                     <CardFooter>
-                        <Button className="w-full" onClick={handleSubmit} disabled={isLoading}>
+                        <Button className="w-full" onClick={handleSubmit} disabled={isLoading || !primaryDisease}>
                             {isLoading ? <Loader2 className="animate-spin" /> : <Stethoscope />}
                             {t('Submit to Doctor')}
                         </Button>
