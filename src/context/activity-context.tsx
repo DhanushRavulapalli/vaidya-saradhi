@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo } from 'react';
@@ -50,6 +51,8 @@ export const ActivityProvider = ({ children }: { children: ReactNode }) => {
   }, [firestore, user?.uid]);
 
   useEffect(() => {
+    if (isUserLoading) return; // Wait until user state is resolved.
+
     if (!latestDiagnosticQuery) {
       setCurrentDiagnosticId(null);
       setPrimaryDisease(null);
@@ -66,10 +69,14 @@ export const ActivityProvider = ({ children }: { children: ReactNode }) => {
             setCurrentDiagnosticId(null);
             setPrimaryDisease(null);
         }
+    }, (error) => {
+        console.error("Error fetching latest diagnostic:", error);
+        setCurrentDiagnosticId(null);
+        setPrimaryDisease(null);
     });
 
     return () => unsubscribe();
-  }, [latestDiagnosticQuery]);
+  }, [latestDiagnosticQuery, isUserLoading]);
 
 
   const addActivity = (activity: Omit<Activity, 'id' | 'date'>) => {
