@@ -35,15 +35,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const menuItems = [
-  { href: "/home", label: "AI Assistant", icon: Bot },
-  { href: "/diagnostics", label: "Diagnostic Tests", icon: FlaskConical },
-  { href: "/consultation", label: "Consult a Doctor", icon: Stethoscope },
-  { href: "/records", label: "Health Records", icon: FileText },
-  { href: "/activity", label: "Activity", icon: Activity },
-  { href: "/about", label: "About Us", icon: Info },
-];
-
 const languages = [
     { code: 'en', name: 'English' },
     { code: 'hi', name: 'Hindi' },
@@ -61,17 +52,12 @@ export function AppHeader() {
         <span className="text-xl">Vaidhya Saradhi</span>
       </Link>
       <nav className="ml-auto flex items-center gap-4 sm:gap-6">
-        {menuItems.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={`text-sm font-medium transition-colors hover:text-primary ${
-              pathname === item.href ? "" : "text-muted-foreground"
-            }`}
-          >
-            {t(item.label)}
-          </Link>
-        ))}
+        <Link href="/home" className={`text-sm font-medium transition-colors hover:text-primary ${pathname === "/home" ? "" : "text-muted-foreground"}`}>{t('AI Assistant')}</Link>
+        <Link href="/diagnostics" className={`text-sm font-medium transition-colors hover:text-primary ${pathname === "/diagnostics" ? "" : "text-muted-foreground"}`}>{t('Diagnostic Tests')}</Link>
+        <Link href="/consultation" className={`text-sm font-medium transition-colors hover:text-primary ${pathname === "/consultation" ? "" : "text-muted-foreground"}`}>{t('Consult a Doctor')}</Link>
+        <Link href="/records" className={`text-sm font-medium transition-colors hover:text-primary ${pathname === "/records" ? "" : "text-muted-foreground"}`}>{t('Health Records')}</Link>
+        <Link href="/activity" className={`text-sm font-medium transition-colors hover:text-primary ${pathname === "/activity" ? "" : "text-muted-foreground"}`}>{t('Activity')}</Link>
+        <Link href="/about" className={`text-sm font-medium transition-colors hover:text-primary ${pathname === "/about" ? "" : "text-muted-foreground"}`}>{t('About Us')}</Link>
       </nav>
 
       <div className="ml-auto flex items-center gap-4">
