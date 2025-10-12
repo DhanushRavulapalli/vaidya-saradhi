@@ -3,6 +3,7 @@ import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import en from '@/locales/en/common.json';
 import hi from '@/locales/hi/common.json';
+import te from '@/locales/te/common.json';
 
 const resources = {
   en: {
@@ -10,6 +11,9 @@ const resources = {
   },
   hi: {
     translation: hi,
+  },
+  te: {
+    translation: te,
   }
 };
 
