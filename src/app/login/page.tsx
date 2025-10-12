@@ -91,7 +91,7 @@ export default function LoginPage() {
       <div className="absolute inset-0 bg-black/60" />
       <Card className="w-full max-w-sm z-10">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Welcome Back</CardTitle>
+          <CardTitle className="text-2xl">Vaidhya Saradhi</CardTitle>
           <CardDescription>Sign in to access your health assistant</CardDescription>
         </CardHeader>
         <CardContent>
