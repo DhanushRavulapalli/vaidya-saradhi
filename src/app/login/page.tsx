@@ -1,3 +1,4 @@
+
 'use client';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -17,7 +18,9 @@ export default function LoginPage() {
     } 
     // If there's no user and we are done loading, it means we need to sign them in.
     else if (!isUserLoading) {
-      initiateAnonymousSignIn(auth);
+      if (auth) {
+        initiateAnonymousSignIn(auth);
+      }
     }
   }, [user, isUserLoading, auth, router]);
 

@@ -99,28 +99,19 @@ export const useFirebase = (): FirebaseContextState => {
 };
 
 /** Hook to safely access the Firebase Auth instance. */
-export const useAuth = (): Auth => {
+export const useAuth = (): Auth | null => {
   const { auth } = useFirebase();
-  if (!auth) {
-    throw new Error('Firebase Auth service is not available. Check FirebaseClientProvider setup.');
-  }
   return auth;
 };
 
 /** Hook to safely access the Firestore instance. */
-export const useFirestore = (): Firestore => {
+export const useFirestore = (): Firestore | null => {
   const { firestore } = useFirebase();
-  if (!firestore) {
-    throw new Error('Firebase Firestore service is not available. Check FirebaseClientProvider setup.');
-  }
   return firestore;
 };
 
 /** Hook to safely access the Firebase App instance. */
-export const useFirebaseApp = (): FirebaseApp => {
+export const useFirebaseApp = (): FirebaseApp | null => {
   const { firebaseApp } = useFirebase();
-  if (!firebaseApp) {
-    throw new Error('Firebase App instance is not available. Check FirebaseClientProvider setup.');
-  }
   return firebaseApp;
 };

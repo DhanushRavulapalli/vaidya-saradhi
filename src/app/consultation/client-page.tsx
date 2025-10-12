@@ -10,6 +10,7 @@ import { useState } from "react";
 import { sendDoctorSummaryEmail } from "@/ai/flows/send-email";
 import { useToast } from "@/hooks/use-toast";
 import type { SendDoctorSummaryEmailInput } from "@/ai/schemas/send-email-schema";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
 const mockSummary = "Patient reported symptoms of persistent cough and mild fever for 3 days. Preliminary AI analysis suggests a Common Cold with 85% confidence. No visual abnormalities were reported. Patient has no known allergies or prior serious conditions.";
@@ -17,12 +18,15 @@ const mockSummary = "Patient reported symptoms of persistent cough and mild feve
 export function ConsultationClientPage() {
     const { t } = useTranslation();
     const [isLoading, setIsLoading] = useState(false);
+    const [selectedVillage, setSelectedVillage] = useState('a');
     const { toast } = useToast();
 
     // Replace with the actual doctor's WhatsApp number
     const doctorWhatsAppNumber = "7287979868";
     const whatsappLink = `https://wa.me/${doctorWhatsAppNumber}`;
-    const voiceCallLink = `tel:${doctorWhatsAppNumber}`;
+    
+    const doctorPhoneNumber = selectedVillage === 'a' ? "7287979868" : "8008992170";
+    const voiceCallLink = `tel:${doctorPhoneNumber}`;
 
     const handleSubmit = async () => {
         setIsLoading(true);
@@ -59,6 +63,18 @@ export function ConsultationClientPage() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="village-select">Select Village</Label>
+                            <Select onValueChange={setSelectedVillage} defaultValue={selectedVillage}>
+                                <SelectTrigger id="village-select">
+                                    <SelectValue placeholder="Select a village" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="a">Village A</SelectItem>
+                                    <SelectItem value="b">Village B</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
                         <div>
                             <Label>{t('AI-Generated Case Summary')}</Label>
                             <div className="mt-2 rounded-lg border bg-secondary p-3 text-sm text-secondary-foreground">

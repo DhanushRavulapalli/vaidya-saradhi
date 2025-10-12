@@ -14,7 +14,7 @@ export {
 } from './client-provider';
 
 // Initialization logic (primarily for the provider, but can be used elsewhere if needed)
-export { initializeFirebase } from './init';
+export { initializeFirebase, type FirebaseServices } from './init';
 
 // Authentication-specific hooks
 export { useUser } from './auth/use-user';
