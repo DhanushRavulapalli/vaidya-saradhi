@@ -52,19 +52,6 @@ export default function LoginPage() {
     }
   }, [user, isUserLoading, router]);
 
-  // Set up reCAPTCHA verifier
-  useEffect(() => {
-    if (auth && !window.recaptchaVerifier) {
-      window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-        'size': 'invisible',
-        'callback': (response: any) => {
-          // reCAPTCHA solved, allow signInWithPhoneNumber.
-        }
-      });
-    }
-  }, [auth]);
-
-
   const onRequestOtp = async (data: {phone: string}) => {
     if (!auth) {
         toast({
@@ -78,8 +65,16 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
         const fullPhoneNumber = `+91${data.phone}`;
-        const appVerifier = window.recaptchaVerifier;
-        const confirmation = await signInWithPhoneNumber(auth, fullPhoneNumber, appVerifier);
+        
+        // Instantiate verifier directly here
+        const recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+            'size': 'invisible',
+            'callback': (response: any) => {
+              // reCAPTCHA solved, allow signInWithPhoneNumber.
+            }
+        });
+
+        const confirmation = await signInWithPhoneNumber(auth, fullPhoneNumber, recaptchaVerifier);
         setConfirmationResult(confirmation);
         toast({
             title: 'OTP Sent',
@@ -100,16 +95,6 @@ export default function LoginPage() {
               description: error.message || 'Could not send verification code. Please try again.',
               variant: 'destructive',
           });
-        }
-        // Reset reCAPTCHA to allow retries
-        if(window.recaptchaVerifier) {
-            // @ts-ignore
-            window.recaptchaVerifier.render().then((widgetId) => {
-                // @ts-ignore
-                if(window.grecaptcha) {
-                  window.grecaptcha.reset(widgetId);
-                }
-            });
         }
     } finally {
         setIsLoading(false);
@@ -247,5 +232,3 @@ declare global {
     grecaptcha: any;
   }
 }
-
-
