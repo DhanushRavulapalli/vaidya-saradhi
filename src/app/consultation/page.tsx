@@ -4,20 +4,47 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Stethoscope, Video, Phone, MessageSquare } from "lucide-react";
+import { Stethoscope, Video, Phone, MessageSquare, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { MainLayout } from '@/components/layout/main-layout';
 import { useTranslation } from "react-i18next";
+import { useState } from "react";
+import { sendDoctorSummaryEmail } from "@/ai/flows/send-email";
+import { useToast } from "@/hooks/use-toast";
 
 
 const mockSummary = "Patient reported symptoms of persistent cough and mild fever for 3 days. Preliminary AI analysis suggests a Common Cold with 85% confidence. No visual abnormalities were reported. Patient has no known allergies or prior serious conditions.";
 
 export default function ConsultationPage() {
     const { t } = useTranslation();
+    const [notes, setNotes] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    const { toast } = useToast();
+
     // Replace with the actual doctor's WhatsApp number
     const doctorWhatsAppNumber = "7287979868";
     const whatsappLink = `https://wa.me/${doctorWhatsAppNumber}`;
     const voiceCallLink = `tel:${doctorWhatsAppNumber}`;
+
+    const handleSubmit = async () => {
+        setIsLoading(true);
+        try {
+            await sendDoctorSummaryEmail({ summary: mockSummary, notes });
+            toast({
+                title: "Report Submitted",
+                description: "The case summary has been sent to the doctor.",
+            });
+        } catch (error) {
+            console.error("Failed to send email:", error);
+            toast({
+                title: "Submission Failed",
+                description: "Something went wrong. Please try again.",
+                variant: "destructive",
+            });
+        } finally {
+            setIsLoading(false);
+        }
+    };
 
     return (
         <MainLayout>
@@ -41,11 +68,20 @@ export default function ConsultationPage() {
                         </div>
                         <div>
                             <Label htmlFor="notes">{t('Additional Notes (Optional)')}</Label>
-                            <Textarea id="notes" placeholder={t('Additional Notes Placeholder')} className="mt-2" />
+                            <Textarea 
+                                id="notes" 
+                                placeholder={t('Additional Notes Placeholder')} 
+                                className="mt-2"
+                                value={notes}
+                                onChange={(e) => setNotes(e.target.value)}
+                             />
                         </div>
                     </CardContent>
                     <CardFooter>
-                        <Button className="w-full">{t('Submit to Doctor')}</Button>
+                        <Button className="w-full" onClick={handleSubmit} disabled={isLoading}>
+                            {isLoading ? <Loader2 className="animate-spin" /> : <Stethoscope />}
+                            {t('Submit to Doctor')}
+                        </Button>
                     </CardFooter>
                 </Card>
                 <Card>
