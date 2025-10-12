@@ -1,195 +1,202 @@
 /**
- * @file Firestore Security Rules for Telemedicine Platform
- * @description This ruleset enforces a strict user-ownership model, ensuring that patients and doctors can only access their own data.
+ * @fileoverview Firestore Security Rules for the health-record application.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model. Only the authenticated user
+ * who "owns" the data can read, create, update, or delete it. All data is nested
+ * under the `/users/{userId}` path, ensuring data isolation between users.
  *
  * Data Structure:
- * - /patients/{patientId}: Stores patient profiles.
- * - /doctors/{doctorId}: Stores doctor profiles.
- * - /patients/{patientId}/consultations/{consultationId}: Stores consultations related to a specific patient.
- * - /doctors/{doctorId}/consultations/{consultationId}: Stores consultations related to a specific doctor.
- * - /patients/{patientId}/health_credit_transactions/{transactionId}: Stores health credit transactions for a specific patient.
- * - /patients/{patientId}/diagnostic_reports/{reportId}: Stores diagnostic reports for a specific patient.
+ * - `/users/{userId}`: User profile information.
+ * - `/users/{userId}/assistantSummaries/{summaryId}`: AI assistant summaries.
+ * - `/users/{userId}/diagnostics/{diagId}`: Diagnostic sessions.
+ * - `/users/{userId}/consults/{consultId}`: Doctor consultations.
+ * - `/users/{userId}/healthRecords/{recordId}`: Health record entries.
+ * - `/users/{userId}/testReports/{reportId}`: Uploaded test reports.
+ * - `/users/{userId}/prescriptions/{rxId}`: Prescriptions.
  *
  * Key Security Decisions:
- * - Path-based ownership is enforced for patients and doctors, and their associated subcollections.
- * - No user listing is allowed for either patients or doctors.
- * - Consultations are stored under both patient and doctor paths for efficient access, but security is still based on the individual patient/doctor relationship.
- * - Data integrity is maintained by validating the `patientId` and `doctorId` in the consultation documents.
- *
- * Denormalization for Authorization:
- * - The `Consultation` documents contain both `patientId` and `doctorId` which enables simplified security rules without needing additional `get()` calls.
+ * - **User Data Isolation**:  No user can access another user's data.
+ * - **Self-Creation**: Users can only create their own profile document at `/users/{userId}`.
+ * - **No User Listing**: Listing all users is disallowed for privacy and security.
+ * - **Anonymous Auth**:  The application uses anonymous authentication, so all rules rely on `request.auth` being non-null after sign-in.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Manages access to patient profiles.  Patients can only read/write their own profile.
-     * @path /patients/{patientId}
-     * @allow (create) - Authenticated user creates their own profile with matching patientId.
-     * @allow (get, update, delete) - Authenticated user reads/modifies their own profile with matching patientId.
-     * @deny (create, update, delete) - Attempt to create, modify, or delete another patient's profile.
+     * @description Checks if the current user is signed in.
+     * @param {string} userId The user ID to check against.
+     * @returns {bool} True if the user is signed in and the userId matches.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the current user is the owner of the resource.
+     * @param {string} userId The user ID to check against.
+     * @returns {bool} True if the user is signed in and the userId matches.
+     */
+    function isOwner(userId) {
+        return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the current user is the owner of the existing resource.
+     * @param {string} userId The user ID to check against.
+     * @returns {bool} True if the user is signed in, the userId matches, and the resource exists.
+     */
+    function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Security rules for user profiles.
+     * @path /users/{userId}
+     * @allow (create) Signed-in user can create their own profile.
+     * @allow (get) Signed-in user can get their own profile.
+     * @allow (update) Signed-in user can update their own profile.
+     * @allow (delete) Signed-in user can delete their own profile.
+     * @deny (create) Another user attempts to create a profile with a different userId.
+     * @deny (get) Another user attempts to get a different user's profile.
+     * @deny (update) Another user attempts to update a different user's profile.
+     * @deny (delete) Another user attempts to delete a different user's profile.
      * @principle Enforces document ownership for writes.
      */
-    match /patients/{patientId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(patientId);
+    match /users/{userId} {
+      allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isSignedIn() && isOwner(patientId) && request.resource.data.id == patientId;
-      allow update: if isExistingOwner(patientId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(patientId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Manages access to doctor profiles.  Doctors can only read/write their own profile.
-     * @path /doctors/{doctorId}
-     * @allow (create) - Authenticated user creates their own profile with matching doctorId.
-     * @allow (get, update, delete) - Authenticated user reads/modifies their own profile with matching doctorId.
-     * @deny (create, update, delete) - Attempt to create, modify, or delete another doctor's profile.
+     * @description Security rules for assistant summaries.
+     * @path /users/{userId}/assistantSummaries/{summaryId}
+     * @allow (create) Signed-in user can create an assistant summary.
+     * @allow (get) Signed-in user can get their assistant summary.
+     * @allow (update) Signed-in user can update their assistant summary.
+     * @allow (delete) Signed-in user can delete their assistant summary.
+     * @deny (create) Another user attempts to create an assistant summary for a different userId.
+     * @deny (get) Another user attempts to get an assistant summary for a different userId.
+     * @deny (update) Another user attempts to update an assistant summary for a different userId.
+     * @deny (delete) Another user attempts to delete an assistant summary for a different userId.
      * @principle Enforces document ownership for writes.
      */
-    match /doctors/{doctorId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(doctorId);
-      allow list: if false;
-      allow create: if isSignedIn() && isOwner(doctorId) && request.resource.data.id == doctorId;
-      allow update: if isExistingOwner(doctorId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(doctorId);
+    match /users/{userId}/assistantSummaries/{summaryId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Manages access to consultations for patients. Patients can only read/write consultations associated with their ID.
-     * @path /patients/{patientId}/consultations/{consultationId}
-     * @allow (create) - Authenticated patient creates a consultation under their ID, with the patientId matching the path.
-     * @allow (get, update, delete) - Authenticated patient reads/modifies consultations under their ID.
-     * @deny (create, update, delete) - Attempt to create, modify, or delete consultations under another patient's ID.
+     * @description Security rules for diagnostics.
+     * @path /users/{userId}/diagnostics/{diagId}
+     * @allow (create) Signed-in user can create a diagnostic.
+     * @allow (get) Signed-in user can get their diagnostic.
+     * @allow (update) Signed-in user can update their diagnostic.
+     * @allow (delete) Signed-in user can delete their diagnostic.
+     * @deny (create) Another user attempts to create a diagnostic for a different userId.
+     * @deny (get) Another user attempts to get a diagnostic for a different userId.
+     * @deny (update) Another user attempts to update a diagnostic for a different userId.
+     * @deny (delete) Another user attempts to delete a diagnostic for a different userId.
      * @principle Enforces document ownership for writes.
      */
-    match /patients/{patientId}/consultations/{consultationId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-       function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(patientId);
-      allow list: if isOwner(patientId);
-      allow create: if isSignedIn() && isOwner(patientId) && request.resource.data.patientId == patientId;
-      allow update: if isExistingOwner(patientId) && request.resource.data.patientId == resource.data.patientId;
-      allow delete: if isExistingOwner(patientId);
-    }
-
-       /**
-     * @description Manages access to consultations for doctors. Doctors can only read/write consultations associated with their ID.
-     * @path /doctors/{doctorId}/consultations/{consultationId}
-     * @allow (create) - Authenticated doctor creates a consultation under their ID, with the doctorId matching the path.
-     * @allow (get, update, delete) - Authenticated doctor reads/modifies consultations under their ID.
-     * @deny (create, update, delete) - Attempt to create, modify, or delete consultations under another doctor's ID.
-     * @principle Enforces document ownership for writes.
-     */
-    match /doctors/{doctorId}/consultations/{consultationId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(doctorId);
-      allow list: if isOwner(doctorId);
-      allow create: if isSignedIn() && isOwner(doctorId) && request.resource.data.doctorId == doctorId;
-      allow update: if isExistingOwner(doctorId) && request.resource.data.doctorId == resource.data.doctorId;
-      allow delete: if isExistingOwner(doctorId);
+    match /users/{userId}/diagnostics/{diagId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Manages access to health credit transactions for patients.  Patients can only read/write transactions associated with their ID.
-     * @path /patients/{patientId}/health_credit_transactions/{transactionId}
-     * @allow (create) - Authenticated patient creates a transaction under their ID, with the patientId matching the path.
-     * @allow (get, update, delete) - Authenticated patient reads/modifies transactions under their ID.
-     * @deny (create, update, delete) - Attempt to create, modify, or delete transactions under another patient's ID.
+     * @description Security rules for consults.
+     * @path /users/{userId}/consults/{consultId}
+     * @allow (create) Signed-in user can create a consult.
+     * @allow (get) Signed-in user can get their consult.
+     * @allow (update) Signed-in user can update their consult.
+     * @allow (delete) Signed-in user can delete their consult.
+     * @deny (create) Another user attempts to create a consult for a different userId.
+     * @deny (get) Another user attempts to get a consult for a different userId.
+     * @deny (update) Another user attempts to update a consult for a different userId.
+     * @deny (delete) Another user attempts to delete a consult for a different userId.
      * @principle Enforces document ownership for writes.
      */
-    match /patients/{patientId}/health_credit_transactions/{transactionId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(patientId);
-      allow list: if isOwner(patientId);
-      allow create: if isSignedIn() && isOwner(patientId) && request.resource.data.patientId == patientId;
-      allow update: if isExistingOwner(patientId) && request.resource.data.patientId == resource.data.patientId;
-      allow delete: if isExistingOwner(patientId);
+    match /users/{userId}/consults/{consultId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Manages access to diagnostic reports for patients. Patients can only read/write reports associated with their ID.
-     * @path /patients/{patientId}/diagnostic_reports/{reportId}
-     * @allow (create) - Authenticated patient creates a report under their ID, with the patientId matching the path.
-     * @allow (get, update, delete) - Authenticated patient reads/modifies reports under their ID.
-     * @deny (create, update, delete) - Attempt to create, modify, or delete reports under another patient's ID.
+     * @description Security rules for health records.
+     * @path /users/{userId}/healthRecords/{recordId}
+     * @allow (create) Signed-in user can create a health record.
+     * @allow (get) Signed-in user can get their health record.
+     * @allow (update) Signed-in user can update their health record.
+     * @allow (delete) Signed-in user can delete their health record.
+     * @deny (create) Another user attempts to create a health record for a different userId.
+     * @deny (get) Another user attempts to get a health record for a different userId.
+     * @deny (update) Another user attempts to update a health record for a different userId.
+     * @deny (delete) Another user attempts to delete a health record for a different userId.
      * @principle Enforces document ownership for writes.
      */
-    match /patients/{patientId}/diagnostic_reports/{reportId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
+    match /users/{userId}/healthRecords/{recordId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
 
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
+    /**
+     * @description Security rules for test reports.
+     * @path /users/{userId}/testReports/{reportId}
+     * @allow (create) Signed-in user can create a test report.
+     * @allow (get) Signed-in user can get their test report.
+     * @allow (update) Signed-in user can update their test report.
+     * @allow (delete) Signed-in user can delete their test report.
+     * @deny (create) Another user attempts to create a test report for a different userId.
+     * @deny (get) Another user attempts to get a test report for a different userId.
+     * @deny (update) Another user attempts to update a test report for a different userId.
+     * @deny (delete) Another user attempts to delete a test report for a different userId.
+     * @principle Enforces document ownership for writes.
+     */
+    match /users/{userId}/testReports/{reportId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
 
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-
-      allow get: if isOwner(patientId);
-      allow list: if isOwner(patientId);
-      allow create: if isSignedIn() && isOwner(patientId) && request.resource.data.patientId == patientId;
-      allow update: if isExistingOwner(patientId) && request.resource.data.patientId == resource.data.patientId;
-      allow delete: if isExistingOwner(patientId);
+    /**
+     * @description Security rules for prescriptions.
+     * @path /users/{userId}/prescriptions/{rxId}
+     * @allow (create) Signed-in user can create a prescription.
+     * @allow (get) Signed-in user can get their prescription.
+     * @allow (update) Signed-in user can update their prescription.
+     * @allow (delete) Signed-in user can delete their prescription.
+     * @deny (create) Another user attempts to create a prescription for a different userId.
+     * @deny (get) Another user attempts to get a prescription for a different userId.
+     * @deny (update) Another user attempts to update a prescription for a different userId.
+     * @deny (delete) Another user attempts to delete a prescription for a different userId.
+     * @principle Enforces document ownership for writes.
+     */
+    match /users/{userId}/prescriptions/{rxId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
   }
 }
