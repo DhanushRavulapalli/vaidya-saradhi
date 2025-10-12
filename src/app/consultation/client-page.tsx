@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { sendDoctorSummaryEmail } from "@/ai/flows/send-email";
 import { useToast } from "@/hooks/use-toast";
+import type { SendDoctorSummaryEmailInput } from "@/ai/schemas/send-email-schema";
 
 
 const mockSummary = "Patient reported symptoms of persistent cough and mild fever for 3 days. Preliminary AI analysis suggests a Common Cold with 85% confidence. No visual abnormalities were reported. Patient has no known allergies or prior serious conditions.";
@@ -28,7 +29,8 @@ export function ConsultationClientPage() {
     const handleSubmit = async () => {
         setIsLoading(true);
         try {
-            await sendDoctorSummaryEmail({ summary: mockSummary, notes });
+            const input: SendDoctorSummaryEmailInput = { summary: mockSummary, notes };
+            await sendDoctorSummaryEmail(input);
             toast({
                 title: "Report Submitted",
                 description: "The case summary has been sent to the doctor.",

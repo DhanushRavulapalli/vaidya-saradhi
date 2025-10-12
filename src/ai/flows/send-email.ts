@@ -4,17 +4,12 @@
  * @fileOverview A Genkit flow for sending an email with a doctor summary.
  *
  * - sendDoctorSummaryEmail - A function that sends the summary.
- * - SendDoctorSummaryEmailInput - The input type for the sendDoctorSummaryEmail function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { SendDoctorSummaryEmailInputSchema, type SendDoctorSummaryEmailInput } from '@/ai/schemas/send-email-schema';
 
-export const SendDoctorSummaryEmailInputSchema = z.object({
-  summary: z.string().describe("The AI-generated case summary."),
-  notes: z.string().optional().describe("Additional notes from the user."),
-});
-export type SendDoctorSummaryEmailInput = z.infer<typeof SendDoctorSummaryEmailInputSchema>;
 
 // This is a placeholder. In a real application, you would use a proper email sending service.
 async function sendEmail(recipient: string, subject: string, body: string) {
