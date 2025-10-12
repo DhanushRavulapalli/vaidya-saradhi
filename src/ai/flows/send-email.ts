@@ -27,10 +27,9 @@ async function sendEmail(recipient: string, subject: string, body: string) {
     return { success: true };
 }
 
-
-export const sendDoctorSummaryEmail = ai.defineFlow(
+const sendDoctorSummaryEmailFlow = ai.defineFlow(
   {
-    name: 'sendDoctorSummaryEmail',
+    name: 'sendDoctorSummaryEmailFlow',
     inputSchema: SendDoctorSummaryEmailInputSchema,
     outputSchema: z.object({ success: z.boolean() }),
   },
@@ -55,3 +54,7 @@ Please review the case and connect with the patient for a consultation.
     return result;
   }
 );
+
+export async function sendDoctorSummaryEmail(input: SendDoctorSummaryEmailInput): Promise<{ success: boolean }> {
+    return sendDoctorSummaryEmailFlow(input);
+}
