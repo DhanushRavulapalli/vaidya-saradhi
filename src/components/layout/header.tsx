@@ -1,6 +1,5 @@
 'use client';
 import {
-  Activity,
   Bot,
   FileText,
   FlaskConical,
@@ -13,7 +12,6 @@ import {
   Stethoscope,
   Sun,
   User,
-  X,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
@@ -39,6 +37,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 
 
 const languages = [
@@ -61,6 +60,14 @@ export function AppHeader() {
   const { setTheme } = useTheme();
   const { t, i18n } = useTranslation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { toast } = useToast();
+
+  const handleNotImplemented = () => {
+    toast({
+      title: "Feature not implemented",
+      description: "This feature will be available in a future update.",
+    });
+  };
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm lg:px-6">
@@ -133,11 +140,11 @@ export function AppHeader() {
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuLabel>{t('My Account')}</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
+            <DropdownMenuItem onClick={handleNotImplemented}>
               <User className="mr-2" />
               <span>{t('Profile')}</span>
             </DropdownMenuItem>
-            <DropdownMenuItem>
+            <DropdownMenuItem onClick={handleNotImplemented}>
               <Settings className="mr-2" />
               <span>{t('Settings')}</span>
             </DropdownMenuItem>
