@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Camera, FlaskConical, Loader2, Sparkles } from 'lucide-react';
+import { collection, serverTimestamp } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,6 +15,9 @@ import { interpretTestResults, InterpretTestResultsOutput } from '@/ai/flows/dia
 import { useToast } from '@/hooks/use-toast';
 import { AIResultCard } from '../ai-result-card';
 import { useTranslation } from 'react-i18next';
+import { useActivity } from '@/context/activity-context';
+import { useFirebase } from '@/firebase';
+import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 const formSchema = z.object({
   testType: z.string().min(1, 'Please select a test type.'),
@@ -27,7 +31,10 @@ export function DiagnosticTestForm() {
   const [analysisResult, setAnalysisResult] = useState<InterpretTestResultsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
+  const [fileInfo, setFileInfo] = useState<{name: string, type: string, size: number} | null>(null);
   const { toast } = useToast();
+  const { currentDiagnosticId } = useActivity();
+  const { firestore, user } = useFirebase();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -41,6 +48,7 @@ export function DiagnosticTestForm() {
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
+      setFileInfo({ name: file.name, type: file.type, size: file.size });
       const reader = new FileReader();
       reader.onloadend = () => {
         const dataUri = reader.result as string;
@@ -52,15 +60,39 @@ export function DiagnosticTestForm() {
   };
 
   const onSubmit = async (data: FormValues) => {
+    if (!currentDiagnosticId || !firestore || !user) {
+      toast({
+        title: t('Error'),
+        description: t('Not ready to save test results. Please ensure you have an active diagnosis.'),
+        variant: 'destructive',
+      });
+      return;
+    }
+
     setIsLoading(true);
     setAnalysisResult(null);
     try {
+      // First, save the report to Firestore
+      const reportsCollection = collection(firestore, `users/${user.uid}/testReports`);
+      await addDocumentNonBlocking(reportsCollection, {
+          diagId: currentDiagnosticId,
+          fileMeta: fileInfo,
+          createdAt: serverTimestamp(),
+      });
+      
+      // Then, run the AI interpretation
       const result = await interpretTestResults(data);
       setAnalysisResult(result);
-    } catch (error) {
-      console.error('Interpretation failed:', error);
+
       toast({
-        title: t('Interpretation Failed'),
+        title: t('Report Submitted'),
+        description: t('Your test report has been saved.'),
+      });
+
+    } catch (error) {
+      console.error('Submission or Interpretation failed:', error);
+      toast({
+        title: t('Submission Failed'),
         description: t('Something went wrong. Please try again.'),
         variant: 'destructive',
       });
@@ -152,10 +184,11 @@ export function DiagnosticTestForm() {
               )}
             />
             
-            <Button type="submit" className="w-full" disabled={isLoading || !form.formState.isValid}>
+            <Button type="submit" className="w-full" disabled={isLoading || !form.formState.isValid || !currentDiagnosticId}>
               {isLoading ? <Loader2 className="animate-spin" /> : <Sparkles />}
               {t('Interpret Results')}
             </Button>
+            {!currentDiagnosticId && <p className="text-xs text-center text-destructive">{t("Please start a new diagnosis from the home page first.")}</p>}
           </form>
         </Form>
       </CardContent>

@@ -1,6 +1,8 @@
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import { useFirebase, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy, limit, onSnapshot } from 'firebase/firestore';
 
 export type Activity = {
   id: string;
@@ -23,32 +25,52 @@ interface ActivityContextType {
   addActivity: (activity: Omit<Activity, 'id' | 'date'>) => void;
   aiDiagnoses: AiDiagnosis[];
   addAiDiagnosis: (diagnosis: Omit<AiDiagnosis, 'id' | 'date'>) => void;
+  currentDiagnosticId: string | null;
+  primaryDisease: string | null;
+  setLatestDiagnostic: (diagId: string, disease: string) => void;
 }
 
 const ActivityContext = createContext<ActivityContextType | undefined>(undefined);
 
 export const ActivityProvider = ({ children }: { children: ReactNode }) => {
-  const [activities, setActivities] = useState<Activity[]>([
-    {
-      id: "REC003",
-      type: "Doctor Consult",
-      date: "2023-10-25",
-      result: "Prescription Added",
-      status: "Follow-up",
-    },
-    {
-      id: "REC004",
-      type: "Urine Strip",
-      date: "2023-10-24",
-      result: "Normal",
-      status: "Completed",
-    },
-  ]);
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [aiDiagnoses, setAiDiagnoses] = useState<AiDiagnosis[]>([]);
+  const [currentDiagnosticId, setCurrentDiagnosticId] = useState<string | null>(null);
+  const [primaryDisease, setPrimaryDisease] = useState<string | null>(null);
 
-  const [aiDiagnoses, setAiDiagnoses] = useState<AiDiagnosis[]>([
-      { id: '1', date: "2023-10-27", type: "Skin Analysis", result: "Eczema (70%)", imageId: "skinRash" },
-      { id: '2', date: "2023-10-26", type: "Voice Triage", result: "Common Cold (85%)", imageId: null },
-  ]);
+  const { firestore, user, isUserLoading } = useFirebase();
+
+  const latestDiagnosticQuery = useMemoFirebase(() => {
+    if (!firestore || !user?.uid) return null;
+    return query(
+      collection(firestore, `users/${user.uid}/diagnostics`),
+      orderBy('createdAt', 'desc'),
+      limit(1)
+    );
+  }, [firestore, user?.uid]);
+
+  useEffect(() => {
+    if (!latestDiagnosticQuery) {
+      setCurrentDiagnosticId(null);
+      setPrimaryDisease(null);
+      return;
+    }
+    
+    const unsubscribe = onSnapshot(latestDiagnosticQuery, (snapshot) => {
+        if (!snapshot.empty) {
+            const latestDiag = snapshot.docs[0];
+            const data = latestDiag.data();
+            setCurrentDiagnosticId(latestDiag.id);
+            setPrimaryDisease(data.primaryDisease);
+        } else {
+            setCurrentDiagnosticId(null);
+            setPrimaryDisease(null);
+        }
+    });
+
+    return () => unsubscribe();
+  }, [latestDiagnosticQuery]);
+
 
   const addActivity = (activity: Omit<Activity, 'id' | 'date'>) => {
     const newActivity: Activity = {
@@ -68,8 +90,13 @@ export const ActivityProvider = ({ children }: { children: ReactNode }) => {
     setAiDiagnoses(prev => [newDiagnosis, ...prev]);
   };
 
+  const setLatestDiagnostic = (diagId: string, disease: string) => {
+      setCurrentDiagnosticId(diagId);
+      setPrimaryDisease(disease);
+  }
+
   return (
-    <ActivityContext.Provider value={{ activities, addActivity, aiDiagnoses, addAiDiagnosis }}>
+    <ActivityContext.Provider value={{ activities, addActivity, aiDiagnoses, addAiDiagnosis, currentDiagnosticId, primaryDisease, setLatestDiagnostic }}>
       {children}
     </ActivityContext.Provider>
   );

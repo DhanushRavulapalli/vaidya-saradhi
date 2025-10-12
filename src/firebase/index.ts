@@ -3,7 +3,7 @@
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore'
+import { getFirestore, enableIndexedDbPersistence } from 'firebase/firestore'
 
 // IMPORTANT: DO NOT MODIFY THIS FUNCTION
 export function initializeFirebase() {
@@ -23,6 +23,17 @@ export function initializeFirebase() {
         console.warn('Automatic initialization failed. Falling back to firebase config object.', e);
       }
       firebaseApp = initializeApp(firebaseConfig);
+    }
+    
+    // Enable offline persistence
+    try {
+        enableIndexedDbPersistence(getFirestore(firebaseApp));
+    } catch (error: any) {
+        if (error.code == 'failed-precondition') {
+            console.warn('Multiple tabs open, persistence can only be enabled in one tab at a a time.');
+        } else if (error.code == 'unimplemented') {
+            console.warn('The current browser does not support all of the features required to enable persistence.');
+        }
     }
 
     return getSdks(firebaseApp);

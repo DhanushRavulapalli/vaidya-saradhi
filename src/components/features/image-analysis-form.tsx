@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Camera, Loader2, Sparkles } from 'lucide-react';
+import { collection, serverTimestamp } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,8 +12,9 @@ import { imageBasedSkinConditionAnalysis, ImageBasedSkinConditionAnalysisOutput 
 import { useToast } from '@/hooks/use-toast';
 import { AIResultCard } from '../ai-result-card';
 import { useActivity } from '@/context/activity-context';
-import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import { useFirebase } from '@/firebase';
+import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 const formSchema = z.object({
   photoDataUri: z.string().min(1, 'Please upload an image.'),
@@ -26,7 +28,8 @@ export function ImageBasedAnalysisForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const { toast } = useToast();
-  const { addActivity, addAiDiagnosis } = useActivity();
+  const { setLatestDiagnostic } = useActivity();
+  const { firestore, user } = useFirebase();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -50,22 +53,33 @@ export function ImageBasedAnalysisForm() {
   };
 
   const onSubmit = async (data: FormValues) => {
+    if (!firestore || !user) {
+        toast({ title: "Error", description: "User not authenticated", variant: "destructive" });
+        return;
+    }
+
     setIsLoading(true);
     setAnalysisResult(null);
     try {
       const result = await imageBasedSkinConditionAnalysis(data);
       setAnalysisResult(result);
-      const diagnosisResult = `${result.diagnosis} (${Math.round(result.confidenceScore * 100)}%)`;
-      addActivity({
-        type: 'Skin Analysis',
-        result: diagnosisResult,
-        status: 'Completed'
+      
+      const diagnosticsCollection = collection(firestore, `users/${user.uid}/diagnostics`);
+      const newDiagDoc = await addDocumentNonBlocking(diagnosticsCollection, {
+          primaryDisease: result.diagnosis,
+          createdAt: serverTimestamp(),
       });
-      addAiDiagnosis({
-        type: 'Skin Analysis',
-        result: diagnosisResult,
-        imageId: 'skinRash', // Using a placeholder for now
-      });
+
+      if (newDiagDoc) {
+          const summariesCollection = collection(firestore, `users/${user.uid}/assistantSummaries`);
+          await addDocumentNonBlocking(summariesCollection, {
+              primaryDisease: result.diagnosis,
+              diagId: newDiagDoc.id,
+              createdAt: serverTimestamp(),
+          });
+          setLatestDiagnostic(newDiagDoc.id, result.diagnosis);
+      }
+
     } catch (error) {
       console.error('Analysis failed:', error);
       toast({

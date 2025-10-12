@@ -7,23 +7,40 @@ import Image from "next/image";
 import placeholderImages from '@/lib/placeholder-images.json';
 import { useActivity } from "@/context/activity-context";
 import { Button } from "@/components/ui/button";
-import { Printer } from "lucide-react";
+import { Printer, Loader2 } from "lucide-react";
 import { MainLayout } from "@/components/layout/main-layout";
 import { useTranslation } from "react-i18next";
-
-const testReports = [
-    { id: 1, date: "2023-10-24", type: "Urine Strip", result: "All parameters normal.", imageId: "urineStrip" },
-];
-
-const prescriptions = [
-    { id: 1, date: "2023-10-25", doctor: "Dr. A. Sharma", medicine: "Paracetamol 500mg", dosage: "1 tablet, twice a day for 3 days" },
-    { id: 2, date: "2023-10-25", doctor: "Dr. A. Sharma", medicine: "Cetirizine 10mg", dosage: "1 tablet at night for 5 days" },
-];
+import { useCollection, useFirebase, useMemoFirebase } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
 
 export default function RecordsPage() {
     const { t } = useTranslation();
     const { aiDiagnoses } = useActivity();
     const getImage = (id: string | null) => placeholderImages.placeholderImages.find(img => img.id === id);
+
+    const { firestore, user } = useFirebase();
+    const { currentDiagnosticId } = useActivity();
+
+    const testReportsQuery = useMemoFirebase(() => {
+        if (!firestore || !user?.uid || !currentDiagnosticId) return null;
+        return query(
+            collection(firestore, `users/${user.uid}/testReports`),
+            where('diagId', '==', currentDiagnosticId)
+        );
+    }, [firestore, user?.uid, currentDiagnosticId]);
+
+    const prescriptionsQuery = useMemoFirebase(() => {
+        if (!firestore || !user?.uid || !currentDiagnosticId) return null;
+        return query(
+            collection(firestore, `users/${user.uid}/prescriptions`),
+            where('aiRecommended', '==', true),
+            where('diagId', '==', currentDiagnosticId)
+        );
+    }, [firestore, user?.uid, currentDiagnosticId]);
+
+    const { data: testReports, isLoading: isLoadingReports } = useCollection(testReportsQuery);
+    const { data: prescriptions, isLoading: isLoadingPrescriptions } = useCollection(prescriptionsQuery);
+
 
     const handlePrint = () => {
         window.print();
@@ -86,31 +103,45 @@ export default function RecordsPage() {
                     </div>
                 </TabsContent>
                 <TabsContent value="reports">
-                    <div className="grid gap-4 mt-4 md:grid-cols-2">
-                         {testReports.map(item => {
-                            const img = getImage(item.imageId);
-                            return (
-                                <Card key={item.id}>
-                                    <CardHeader>
-                                        <CardTitle>{t(item.type)}</CardTitle>
-                                        <CardDescription>{item.date}</CardDescription>
-                                    </CardHeader>
-                                    <CardContent className="space-y-2">
-                                        <p className="font-semibold">{t('Interpretation')}:</p>
-                                        <p>{t(item.result)}</p>
-                                        {img && <Image data-ai-hint={img.imageHint} src={img.imageUrl} alt={img.description} width={200} height={100} className="rounded-md object-contain border p-2 mt-2" />}
-                                    </CardContent>
-                                </Card>
-                            )
-                        })}
-                    </div>
+                    <Card className="mt-4">
+                        <CardHeader>
+                            <CardTitle>{t('Test Reports')}</CardTitle>
+                             <CardDescription>Only showing reports for the current diagnosis.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                        {isLoadingReports ? (
+                             <div className="flex justify-center items-center h-24">
+                                <Loader2 className="animate-spin" />
+                             </div>
+                        ) : testReports && testReports.length > 0 ? (
+                            <div className="grid gap-4 md:grid-cols-2">
+                                {testReports.map(item => {
+                                    const img = getImage("urineStrip"); // Assuming a placeholder
+                                    return (
+                                        <Card key={item.id}>
+                                            <CardHeader>
+                                                <CardTitle>{t(item.fileMeta?.name || 'Test Report')}</CardTitle>
+                                                <CardDescription>{new Date(item.createdAt).toLocaleDateString()}</CardDescription>
+                                            </CardHeader>
+                                            <CardContent className="space-y-2">
+                                                {img && <Image data-ai-hint={img.imageHint} src={img.imageUrl} alt={img.description} width={200} height={100} className="rounded-md object-contain border p-2 mt-2" />}
+                                            </CardContent>
+                                        </Card>
+                                    )
+                                })}
+                            </div>
+                        ) : (
+                            <p>No test reports found for this diagnosis.</p>
+                        )}
+                        </CardContent>
+                    </Card>
                 </TabsContent>
                 <TabsContent value="prescriptions">
                     <Card id="printable-prescription" className="mt-4 printable-card">
                         <CardHeader className="flex flex-row items-center justify-between">
                             <div>
-                                <CardTitle>{t('Prescription from Dr. A. Sharma')}</CardTitle>
-                                <CardDescription>2023-10-25</CardDescription>
+                                <CardTitle>{t('AI Recommended Prescriptions')}</CardTitle>
+                                <CardDescription>Only showing AI recommendations for the current diagnosis.</CardDescription>
                             </div>
                             <Button variant="outline" size="icon" onClick={handlePrint} className="print:hidden">
                                 <Printer />
@@ -118,14 +149,21 @@ export default function RecordsPage() {
                             </Button>
                         </CardHeader>
                         <CardContent>
-                            <ul className="space-y-4">
-                                {prescriptions.map(item => (
-                                    <li key={item.id} className="p-4 border rounded-lg shadow-sm bg-card printable-item">
-                                        <p className="font-semibold text-card-foreground">{t(item.medicine)}</p>
-                                        <p className="text-sm text-muted-foreground">{t(item.dosage)}</p>
-                                    </li>
-                                ))}
-                            </ul>
+                             {isLoadingPrescriptions ? (
+                                <div className="flex justify-center items-center h-24">
+                                    <Loader2 className="animate-spin" />
+                                </div>
+                             ) : prescriptions && prescriptions.length > 0 ? (
+                                <ul className="space-y-4">
+                                    {prescriptions.map(item => (
+                                        <li key={item.id} className="p-4 border rounded-lg shadow-sm bg-card printable-item">
+                                            <p className="font-semibold text-card-foreground">{t(item.meds.join(', '))}</p>
+                                        </li>
+                                    ))}
+                                </ul>
+                             ) : (
+                                <p>No AI-recommended prescriptions found for this diagnosis.</p>
+                             )}
                         </CardContent>
                     </Card>
                 </TabsContent>

@@ -1,345 +1,195 @@
 {
   "entities": {
-    "Patient": {
+    "AssistantSummary": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Patient",
+      "title": "AssistantSummary",
       "type": "object",
-      "description": "Represents a patient using the telemedicine platform.",
+      "description": "Stores a summary from the AI assistant.",
       "properties": {
-        "id": {
+        "primaryDisease": {
           "type": "string",
-          "description": "Unique identifier for the Patient entity."
+          "description": "The primary disease identified by the assistant."
         },
-        "name": {
+        "diagId": {
           "type": "string",
-          "description": "Patient's full name."
+          "description": "Reference to the associated diagnostic."
         },
-        "dateOfBirth": {
+        "consultRef": {
           "type": "string",
-          "description": "Patient's date of birth.",
-          "format": "date-time"
+          "description": "Reference to the consultation document."
         },
-        "gender": {
+        "recordRef": {
           "type": "string",
-          "description": "Patient's gender."
+          "description": "Reference to the health record document."
         },
-        "contactNumber": {
+        "createdAt": {
           "type": "string",
-          "description": "Patient's contact phone number."
-        },
-        "address": {
-          "type": "string",
-          "description": "Patient's physical address."
-        },
-        "language": {
-          "type": "string",
-          "description": "Patient's preferred language."
+          "format": "date-time",
+          "description": "Timestamp of when the summary was created."
         }
       },
-      "required": [
-        "id",
-        "name",
-        "dateOfBirth",
-        "gender",
-        "contactNumber",
-        "address",
-        "language"
-      ]
+      "required": ["primaryDisease", "diagId", "createdAt"]
     },
-    "Doctor": {
+    "Diagnostic": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Doctor",
+      "title": "Diagnostic",
       "type": "object",
-      "description": "Represents a doctor providing telemedicine services.",
+      "description": "Represents a single diagnostic session for a user.",
       "properties": {
-        "id": {
+        "primaryDisease": {
           "type": "string",
-          "description": "Unique identifier for the Doctor entity."
+          "description": "The primary disease identified in this diagnostic session."
         },
-        "name": {
+        "createdAt": {
           "type": "string",
-          "description": "Doctor's full name."
+          "format": "date-time",
+          "description": "Timestamp of when the diagnostic was created."
+        }
+      },
+      "required": ["primaryDisease", "createdAt"]
+    },
+    "Consult": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Consult",
+      "type": "object",
+      "description": "Represents a consultation with a doctor.",
+      "properties": {
+        "diagId": {
+          "type": "string",
+          "description": "Reference to the associated diagnostic."
         },
-        "specialization": {
+        "createdAt": {
           "type": "string",
-          "description": "Doctor's area of specialization."
+          "format": "date-time",
+          "description": "Timestamp of when the consult was created."
+        }
+      },
+      "required": ["diagId", "createdAt"]
+    },
+    "HealthRecord": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "HealthRecord",
+      "type": "object",
+      "description": "Represents a health record entry.",
+      "properties": {
+        "diagId": {
+          "type": "string",
+          "description": "Reference to the associated diagnostic."
         },
-        "contactNumber": {
+        "createdAt": {
           "type": "string",
-          "description": "Doctor's contact phone number."
+          "format": "date-time",
+          "description": "Timestamp of when the record was created."
+        }
+      },
+      "required": ["diagId", "createdAt"]
+    },
+    "TestReport": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "TestReport",
+      "type": "object",
+      "description": "Represents a user-uploaded test report.",
+      "properties": {
+        "diagId": {
+          "type": "string",
+          "description": "Reference to the associated diagnostic."
+        },
+        "fileMeta": {
+          "type": "object",
+          "description": "Metadata about the uploaded file.",
+          "properties": {
+            "name": {"type": "string"},
+            "type": {"type": "string"},
+            "size": {"type": "number"}
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of when the report was created."
+        }
+      },
+      "required": ["diagId", "createdAt"]
+    },
+    "Prescription": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Prescription",
+      "type": "object",
+      "description": "Represents a prescription, either AI-recommended or from a doctor.",
+      "properties": {
+        "diagId": {
+          "type": "string",
+          "description": "Reference to the associated diagnostic."
+        },
+        "aiRecommended": {
+          "type": "boolean",
+          "description": "Flag indicating if the prescription was AI-recommended."
+        },
+        "meds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of medications."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of when the prescription was created."
+        }
+      },
+      "required": ["diagId", "aiRecommended", "meds", "createdAt"]
+    },
+     "UserProfile": {
+      "title": "User Profile",
+      "description": "Represents a user's profile information.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "The user's display name."
         },
         "email": {
           "type": "string",
-          "description": "Doctor's email address.",
-          "format": "email"
+          "format": "email",
+          "description": "The user's email address."
         }
-      },
-      "required": [
-        "id",
-        "name",
-        "specialization",
-        "contactNumber",
-        "email"
-      ]
-    },
-    "Consultation": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Consultation",
-      "type": "object",
-      "description": "Represents a telemedicine consultation between a patient and a doctor.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Consultation entity."
-        },
-        "patientId": {
-          "type": "string",
-          "description": "Reference to Patient. (Relationship: Patient 1:N Consultation)"
-        },
-        "doctorId": {
-          "type": "string",
-          "description": "Reference to Doctor. (Relationship: Doctor 1:N Consultation)"
-        },
-        "dateTime": {
-          "type": "string",
-          "description": "Date and time of the consultation.",
-          "format": "date-time"
-        },
-        "symptoms": {
-          "type": "string",
-          "description": "Description of symptoms reported by the patient."
-        },
-        "diagnosis": {
-          "type": "string",
-          "description": "Diagnosis provided by the doctor."
-        },
-        "prescription": {
-          "type": "string",
-          "description": "Prescription given by the doctor."
-        },
-        "aiTriageSummary": {
-          "type": "string",
-          "description": "AI-generated summary of the patient's condition before the consultation."
-        }
-      },
-      "required": [
-        "id",
-        "patientId",
-        "doctorId",
-        "dateTime",
-        "symptoms",
-        "diagnosis",
-        "prescription",
-        "aiTriageSummary"
-      ]
-    },
-    "HealthCreditTransaction": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "HealthCreditTransaction",
-      "type": "object",
-      "description": "Represents a transaction in the health credit wallet.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the HealthCreditTransaction entity."
-        },
-        "patientId": {
-          "type": "string",
-          "description": "Reference to Patient. (Relationship: Patient 1:N HealthCreditTransaction)"
-        },
-        "transactionDate": {
-          "type": "string",
-          "description": "Date and time of the transaction.",
-          "format": "date-time"
-        },
-        "amount": {
-          "type": "number",
-          "description": "Amount of credit added or deducted."
-        },
-        "transactionType": {
-          "type": "string",
-          "description": "Type of transaction (e.g., credit, debit)."
-        },
-        "description": {
-          "type": "string",
-          "description": "Description of the transaction."
-        }
-      },
-      "required": [
-        "id",
-        "patientId",
-        "transactionDate",
-        "amount",
-        "transactionType"
-      ]
-    },
-    "DiagnosticReport": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "DiagnosticReport",
-      "type": "object",
-      "description": "Represents a diagnostic report generated from a test kit.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the DiagnosticReport entity."
-        },
-        "patientId": {
-          "type": "string",
-          "description": "Reference to Patient. (Relationship: Patient 1:N DiagnosticReport)"
-        },
-        "consultationId": {
-          "type": "string",
-          "description": "Reference to Consultation. (Relationship: Consultation 1:N DiagnosticReport)"
-        },
-        "testName": {
-          "type": "string",
-          "description": "Name of the diagnostic test."
-        },
-        "testDate": {
-          "type": "string",
-          "description": "Date the test was performed",
-          "format": "date-time"
-        },
-        "results": {
-          "type": "string",
-          "description": "Test result values."
-        },
-        "aiInterpretation": {
-          "type": "string",
-          "description": "AI interpretation of the test results."
-        }
-      },
-      "required": [
-        "id",
-        "patientId",
-        "testName",
-        "testDate",
-        "results",
-        "aiInterpretation"
-      ]
+      }
     }
   },
   "auth": {
     "providers": [
-      "password",
       "anonymous"
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/patients/{patientId}",
-        "definition": {
-          "entityName": "Patient",
-          "schema": {
-            "$ref": "#/backend/entities/Patient"
-          },
-          "description": "Stores patient information. Uses path-based ownership for patient-specific data.",
-          "params": [
-            {
-              "name": "patientId",
-              "description": "The unique identifier for the patient."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/doctors/{doctorId}",
-        "definition": {
-          "entityName": "Doctor",
-          "schema": {
-            "$ref": "#/backend/entities/Doctor"
-          },
-          "description": "Stores doctor information. Uses path-based ownership for doctor-specific data.",
-          "params": [
-            {
-              "name": "doctorId",
-              "description": "The unique identifier for the doctor."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/patients/{patientId}/consultations/{consultationId}",
-        "definition": {
-          "entityName": "Consultation",
-          "schema": {
-            "$ref": "#/backend/entities/Consultation"
-          },
-          "description": "Stores consultation records for each patient. Includes denormalized patientId and doctorId.",
-          "params": [
-            {
-              "name": "patientId",
-              "description": "The unique identifier for the patient."
-            },
-            {
-              "name": "consultationId",
-              "description": "The unique identifier for the consultation."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/doctors/{doctorId}/consultations/{consultationId}",
-        "definition": {
-          "entityName": "Consultation",
-          "schema": {
-            "$ref": "#/backend/entities/Consultation"
-          },
-          "description": "Stores consultation records for each doctor. Includes denormalized patientId and doctorId.",
-          "params": [
-            {
-              "name": "doctorId",
-              "description": "The unique identifier for the doctor."
-            },
-            {
-              "name": "consultationId",
-              "description": "The unique identifier for the consultation."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/patients/{patientId}/health_credit_transactions/{transactionId}",
-        "definition": {
-          "entityName": "HealthCreditTransaction",
-          "schema": {
-            "$ref": "#/backend/entities/HealthCreditTransaction"
-          },
-          "description": "Stores health credit transactions for each patient.",
-          "params": [
-            {
-              "name": "patientId",
-              "description": "The unique identifier for the patient."
-            },
-            {
-              "name": "transactionId",
-              "description": "The unique identifier for the health credit transaction."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/patients/{patientId}/diagnostic_reports/{reportId}",
-        "definition": {
-          "entityName": "DiagnosticReport",
-          "schema": {
-            "$ref": "#/backend/entities/DiagnosticReport"
-          },
-          "description": "Stores diagnostic reports for each patient.",
-          "params": [
-            {
-              "name": "patientId",
-              "description": "The unique identifier for the patient."
-            },
-            {
-              "name": "reportId",
-              "description": "The unique identifier for the diagnostic report."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure is designed to support the AI-first rural telemedicine platform, focusing on authorization independence, clear access modeling, and data clarity.  Path-based ownership is used where applicable to secure user-specific data.  The structure utilizes denormalization (Authorization Independence) of Doctor and Patient IDs to enable secure and efficient data access without relying on `get()` calls in security rules. Segregation via path-based ownership facilitates secure list operations (QAPs) and ensures that security rules are not used as filters.\n\n1.  **Users (Patients and Doctors):**  Separate collections are used for patients and doctors to avoid mixing different security requirements within a single collection.\n2.  **Consultations:** Consultations are stored as subcollections of both patients and doctors to facilitate easy access to consultation history for both parties. The document includes denormalized patientId and doctorId.\n3.  **Health Credit Transactions:** Transactions are stored as a subcollection of patients to track their credit usage.\n4.  **Diagnostic Reports:** Diagnostic reports are stored as a subcollection of patients, and also contain the Consultation ID to allow linking to the specific consultation that the report relates to.\n\nThis design ensures that all documents within a collection share the same security requirements, simplifying security rules and making them more robust."
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Stores user profile information."
+    },
+    "/users/{userId}/assistantSummaries/{summaryId}": {
+      "schema": { "$ref": "#/entities/AssistantSummary" },
+      "description": "Stores summaries from the AI assistant for a user."
+    },
+    "/users/{userId}/diagnostics/{diagId}": {
+      "schema": { "$ref": "#/entities/Diagnostic" },
+      "description": "Stores diagnostic sessions for a user."
+    },
+    "/users/{userId}/consults/{consultId}": {
+      "schema": { "$ref": "#/entities/Consult" },
+      "description": "Stores doctor consultations for a user."
+    },
+    "/users/{userId}/healthRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/HealthRecord" },
+      "description": "Stores health record entries for a user."
+    },
+    "/users/{userId}/testReports/{reportId}": {
+      "schema": { "$ref": "#/entities/TestReport" },
+      "description": "Stores uploaded test reports for a user."
+    },
+    "/users/{userId}/prescriptions/{rxId}": {
+      "schema": { "$ref": "#/entities/Prescription" },
+      "description": "Stores prescriptions for a user."
+    }
   }
 }

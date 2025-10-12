@@ -1,22 +1,16 @@
 'use client';
 import { useState, useRef } from 'react';
-import { Mic, Pause, Loader2, Sparkles, Languages } from 'lucide-react';
+import { Mic, Pause, Loader2, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { AIResultCard } from '../ai-result-card';
 import { VoiceBasedAISymptomTriageOutput, voiceBasedAISymptomTriage } from '@/ai/flows/voice-based-ai-symptom-triage';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Label } from '../ui/label';
 import { useActivity } from '@/context/activity-context';
-import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-
-const languages = [
-    { code: 'en', name: 'English' },
-    { code: 'hi', name: 'Hindi' },
-    { code: 'te', name: 'Telugu' },
-];
+import { useFirebase } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
+import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 export function VoiceTriage() {
   const { t, i18n } = useTranslation();
@@ -28,7 +22,8 @@ export function VoiceTriage() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const { toast } = useToast();
-  const { addActivity, addAiDiagnosis } = useActivity();
+  const { setLatestDiagnostic } = useActivity();
+  const { firestore, user } = useFirebase();
 
   const getMicrophonePermission = async () => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -97,6 +92,7 @@ export function VoiceTriage() {
           setAudioDataUri(reader.result as string);
         };
         reader.readAsDataURL(audioBlob);
+        stream.getTracks().forEach(track => track.stop());
       };
 
       mediaRecorder.start();
@@ -127,6 +123,11 @@ export function VoiceTriage() {
       });
       return;
     }
+     if (!firestore || !user) {
+        toast({ title: "Error", description: "User not authenticated", variant: "destructive" });
+        return;
+    }
+
     setIsLoading(true);
     setAnalysisResult(null);
     try {
@@ -136,17 +137,33 @@ export function VoiceTriage() {
         transcribedText,
       });
       setAnalysisResult(result);
-      const diagnosisResult = `${result.conditionPrediction} (${Math.round(result.confidenceScore * 100)}%)`;
-      addActivity({
-        type: 'Voice Triage',
-        result: diagnosisResult,
-        status: 'Completed'
+      
+      const diagnosticsCollection = collection(firestore, `users/${user.uid}/diagnostics`);
+      const newDiagDoc = await addDocumentNonBlocking(diagnosticsCollection, {
+          primaryDisease: result.conditionPrediction,
+          createdAt: serverTimestamp(),
       });
-      addAiDiagnosis({
-        type: 'Voice Triage',
-        result: diagnosisResult,
-        imageId: null,
-      });
+
+      if (newDiagDoc) {
+          const summariesCollection = collection(firestore, `users/${user.uid}/assistantSummaries`);
+          await addDocumentNonBlocking(summariesCollection, {
+              primaryDisease: result.conditionPrediction,
+              diagId: newDiagDoc.id,
+              createdAt: serverTimestamp(),
+          });
+          setLatestDiagnostic(newDiagDoc.id, result.conditionPrediction);
+
+          if (result.medicationSuggestion) {
+              const prescriptionsCollection = collection(firestore, `users/${user.uid}/prescriptions`);
+              await addDocumentNonBlocking(prescriptionsCollection, {
+                  diagId: newDiagDoc.id,
+                  aiRecommended: true,
+                  meds: [result.medicationSuggestion],
+                  createdAt: serverTimestamp(),
+              });
+          }
+      }
+
     } catch (error) {
       console.error('Analysis failed:', error);
       toast({
@@ -192,19 +209,6 @@ export function VoiceTriage() {
         <CardDescription>{t('Speak Symptoms Description')}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-4">
-        <div className='w-full max-w-sm space-y-2'>
-            <Label htmlFor='language-select' className='flex items-center gap-2 text-muted-foreground'><Languages size={16}/> {t('Language')}</Label>
-            <Select value={i18n.language} onValueChange={(value) => i18n.changeLanguage(value)}>
-                <SelectTrigger id='language-select' className="w-full md:w-1/2">
-                    <SelectValue placeholder={t('Select language')} />
-                </SelectTrigger>
-                <SelectContent>
-                    {languages.map(lang => (
-                        <SelectItem key={lang.code} value={lang.code}>{t(lang.name)}</SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
-        </div>
         <Button size="icon" className="h-20 w-20 rounded-full" variant={isRecording ? 'destructive' : 'default'} onClick={handleToggleRecording}>
           {isRecording ? <Pause className="h-8 w-8" /> : <Mic className="h-8 w-8" />}
         </Button>
