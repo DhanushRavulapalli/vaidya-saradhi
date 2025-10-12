@@ -105,7 +105,7 @@ async function convertWebmToWav(webmDataUri: string): Promise<string> {
     });
   }
 
-ai.defineFlow(
+export const transcribeAudio = ai.defineFlow(
   {
     name: 'transcribeAudio',
     inputSchema: z.string(), // webm audio data uri

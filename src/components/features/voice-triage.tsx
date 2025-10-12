@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useFirebase } from '@/firebase';
 import { collection, serverTimestamp } from 'firebase/firestore';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { transcribeAudio } from '@/ai/dev';
 
 export function VoiceTriage() {
   const { t, i18n } = useTranslation();
@@ -56,25 +57,6 @@ export function VoiceTriage() {
       setTranscribedText('');
       audioChunksRef.current = [];
       
-      const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
-      recognition.lang = i18n.language;
-      recognition.interimResults = true;
-      
-      recognition.onresult = (event) => {
-        let interimTranscript = '';
-        let finalTranscript = '';
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
-          if (event.results[i].isFinal) {
-            finalTranscript += event.results[i][0].transcript;
-          } else {
-            interimTranscript += event.results[i][0].transcript;
-          }
-        }
-        setTranscribedText(finalTranscript + interimTranscript);
-      };
-      
-      recognition.start();
-
       const mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
       mediaRecorderRef.current = mediaRecorder;
 
@@ -85,7 +67,6 @@ export function VoiceTriage() {
       };
 
       mediaRecorder.onstop = () => {
-        recognition.stop();
         const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
         const reader = new FileReader();
         reader.onloadend = () => {
@@ -131,10 +112,12 @@ export function VoiceTriage() {
     setIsLoading(true);
     setAnalysisResult(null);
     try {
+      const transcribed_text = await transcribeAudio(audioDataUri);
+      setTranscribedText(transcribed_text);
       const result = await voiceBasedAISymptomTriage({
         voiceDataUri: audioDataUri,
         language: i18n.language,
-        transcribedText,
+        transcribedText: transcribed_text,
       });
       setAnalysisResult(result);
       
