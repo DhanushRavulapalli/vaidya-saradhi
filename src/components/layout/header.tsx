@@ -37,7 +37,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 
@@ -95,7 +95,11 @@ export function AppHeader() {
                     </Button>
                 </SheetTrigger>
                 <SheetContent side="left">
-                    <div className="flex flex-col gap-6 p-6">
+                    <SheetHeader>
+                        <SheetTitle className="sr-only">{t('Main Menu')}</SheetTitle>
+                        <SheetDescription className="sr-only">{t('Main navigation links for the application.')}</SheetDescription>
+                    </SheetHeader>
+                    <div className="flex flex-col gap-6 p-6 pt-0">
                         <Link href="/home" className="flex items-center gap-2 font-bold" onClick={() => setIsMobileMenuOpen(false)}>
                             <span className="text-xl">Vaidhya Saradhi</span>
                         </Link>
