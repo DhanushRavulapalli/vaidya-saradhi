@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { useCollection, useFirebase } from "@/firebase";
 import { collection, query, where } from "firebase/firestore";
 import { useMemo } from "react";
+import { AppHeader } from "@/components/layout/header";
 
 export default function RecordsPage() {
     const { t } = useTranslation();
@@ -46,104 +47,107 @@ export default function RecordsPage() {
     }
 
     return (
-        <MainLayout>
-            <style jsx global>{`
-                @media print {
-                    body > * {
-                        display: none;
+        <>
+            <AppHeader />
+            <MainLayout>
+                <style jsx global>{`
+                    @media print {
+                        body > * {
+                            display: none;
+                        }
+                        #printable-prescription, #printable-prescription * {
+                            display: block;
+                        }
+                        #printable-prescription {
+                            position: absolute;
+                            left: 0;
+                            top: 0;
+                            width: 100%;
+                        }
+                        /* Ensure backgrounds and borders are printed */
+                        .printable-card {
+                            -webkit-print-color-adjust: exact;
+                            color-adjust: exact;
+                            border: 1px solid #e5e7eb !important;
+                            box-shadow: none !important;
+                        }
+                        .printable-item {
+                            border: 1px solid #f3f4f6 !important;
+                        }
                     }
-                    #printable-prescription, #printable-prescription * {
-                        display: block;
-                    }
-                    #printable-prescription {
-                        position: absolute;
-                        left: 0;
-                        top: 0;
-                        width: 100%;
-                    }
-                    /* Ensure backgrounds and borders are printed */
-                    .printable-card {
-                        -webkit-print-color-adjust: exact;
-                        color-adjust: exact;
-                        border: 1px solid #e5e7eb !important;
-                        box-shadow: none !important;
-                    }
-                    .printable-item {
-                        border: 1px solid #f3f4f6 !important;
-                    }
-                }
-            `}</style>
-            <Tabs defaultValue="reports" className="w-full">
-                <TabsList className="grid w-full grid-cols-2 print:hidden">
-                    <TabsTrigger value="reports">{t('Test Reports')}</TabsTrigger>
-                    <TabsTrigger value="prescriptions">{t('Prescriptions')}</TabsTrigger>
-                </TabsList>
-                <TabsContent value="reports">
-                    <Card className="mt-4">
-                        <CardHeader>
-                            <CardTitle>{t('Test Reports')}</CardTitle>
-                             <CardDescription>Only showing reports for the current diagnosis.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                        {isLoadingReports ? (
-                             <div className="flex justify-center items-center h-24">
-                                <Loader2 className="animate-spin" />
-                             </div>
-                        ) : testReports && testReports.length > 0 ? (
-                            <div className="grid gap-4 md:grid-cols-2">
-                                {testReports.map(item => {
-                                    const img = getImage("skinRash");
-                                    return (
-                                        <Card key={item.id}>
-                                            <CardHeader>
-                                                <CardTitle>{t(item.fileMeta?.name || 'Test Report')}</CardTitle>
-                                                <CardDescription>{new Date(item.createdAt).toLocaleDateString()}</CardDescription>
-                                            </CardHeader>
-                                            <CardContent className="space-y-2">
-                                                {img && <Image data-ai-hint={img.imageHint} src={img.imageUrl} alt={img.description} width={200} height={100} className="rounded-md object-contain border p-2 mt-2" />}
-                                            </CardContent>
-                                        </Card>
-                                    )
-                                })}
-                            </div>
-                        ) : (
-                            <p>No test reports found for this diagnosis.</p>
-                        )}
-                        </CardContent>
-                    </Card>
-                </TabsContent>
-                <TabsContent value="prescriptions">
-                    <Card id="printable-prescription" className="mt-4 printable-card">
-                        <CardHeader className="flex flex-row items-center justify-between">
-                            <div>
-                                <CardTitle>{t('AI Recommended Prescriptions')}</CardTitle>
-                                <CardDescription>Only showing AI recommendations for the current diagnosis.</CardDescription>
-                            </div>
-                            <Button variant="outline" size="icon" onClick={handlePrint} className="print:hidden">
-                                <Printer />
-                                <span className="sr-only">{t('Print Prescription')}</span>
-                            </Button>
-                        </CardHeader>
-                        <CardContent>
-                             {isLoadingPrescriptions ? (
+                `}</style>
+                <Tabs defaultValue="reports" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2 print:hidden">
+                        <TabsTrigger value="reports">{t('Test Reports')}</TabsTrigger>
+                        <TabsTrigger value="prescriptions">{t('Prescriptions')}</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="reports">
+                        <Card className="mt-4">
+                            <CardHeader>
+                                <CardTitle>{t('Test Reports')}</CardTitle>
+                                <CardDescription>Only showing reports for the current diagnosis.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                            {isLoadingReports ? (
                                 <div className="flex justify-center items-center h-24">
                                     <Loader2 className="animate-spin" />
                                 </div>
-                             ) : prescriptions && prescriptions.length > 0 ? (
-                                <ul className="space-y-4">
-                                    {prescriptions.map(item => (
-                                        <li key={item.id} className="p-4 border rounded-lg shadow-sm bg-card printable-item">
-                                            <p className="font-semibold text-card-foreground">{t(item.meds.join(', '))}</p>
-                                        </li>
-                                    ))}
-                                </ul>
-                             ) : (
-                                <p>No AI-recommended prescriptions found for this diagnosis.</p>
-                             )}
-                        </CardContent>
-                    </Card>
-                </TabsContent>
-            </Tabs>
-        </MainLayout>
+                            ) : testReports && testReports.length > 0 ? (
+                                <div className="grid gap-4 md:grid-cols-2">
+                                    {testReports.map(item => {
+                                        const img = getImage("skinRash");
+                                        return (
+                                            <Card key={item.id}>
+                                                <CardHeader>
+                                                    <CardTitle>{t(item.fileMeta?.name || 'Test Report')}</CardTitle>
+                                                    <CardDescription>{new Date(item.createdAt).toLocaleDateString()}</CardDescription>
+                                                </CardHeader>
+                                                <CardContent className="space-y-2">
+                                                    {img && <Image data-ai-hint={img.imageHint} src={img.imageUrl} alt={img.description} width={200} height={100} className="rounded-md object-contain border p-2 mt-2" />}
+                                                </CardContent>
+                                            </Card>
+                                        )
+                                    })}
+                                </div>
+                            ) : (
+                                <p>No test reports found for this diagnosis.</p>
+                            )}
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                    <TabsContent value="prescriptions">
+                        <Card id="printable-prescription" className="mt-4 printable-card">
+                            <CardHeader className="flex flex-row items-center justify-between">
+                                <div>
+                                    <CardTitle>{t('AI Recommended Prescriptions')}</CardTitle>
+                                    <CardDescription>Only showing AI recommendations for the current diagnosis.</CardDescription>
+                                </div>
+                                <Button variant="outline" size="icon" onClick={handlePrint} className="print:hidden">
+                                    <Printer />
+                                    <span className="sr-only">{t('Print Prescription')}</span>
+                                </Button>
+                            </CardHeader>
+                            <CardContent>
+                                {isLoadingPrescriptions ? (
+                                    <div className="flex justify-center items-center h-24">
+                                        <Loader2 className="animate-spin" />
+                                    </div>
+                                ) : prescriptions && prescriptions.length > 0 ? (
+                                    <ul className="space-y-4">
+                                        {prescriptions.map(item => (
+                                            <li key={item.id} className="p-4 border rounded-lg shadow-sm bg-card printable-item">
+                                                <p className="font-semibold text-card-foreground">{t(item.meds.join(', '))}</p>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <p>No AI-recommended prescriptions found for this diagnosis.</p>
+                                )}
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                </Tabs>
+            </MainLayout>
+        </>
     );
 }

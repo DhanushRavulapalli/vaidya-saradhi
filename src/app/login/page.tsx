@@ -1,10 +1,9 @@
 'use client';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/firebase';
+import { useAuth, useUser } from '@/firebase';
 import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { Loader2 } from 'lucide-react';
-import { useUser } from '@/firebase';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,15 +11,17 @@ export default function LoginPage() {
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
-    // If user is already logged in, redirect to home.
+    // If a user object exists, they are logged in. Redirect to home.
     if (user) {
       router.push('/home');
-    } else if (!isUserLoading) {
-      // If not loading and no user, initiate anonymous sign-in.
+    } 
+    // If there's no user and we are done loading, it means we need to sign them in.
+    else if (!isUserLoading) {
       initiateAnonymousSignIn(auth);
     }
   }, [user, isUserLoading, auth, router]);
 
+  // While checking auth state or after initiating sign-in, show a loading spinner.
   return (
     <div
       className="relative flex flex-col items-center justify-center min-h-screen bg-cover bg-center text-white"

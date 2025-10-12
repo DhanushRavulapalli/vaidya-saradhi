@@ -6,7 +6,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { ActivityProvider } from '@/context/activity-context';
 import { AppHeader } from '@/components/layout/header';
 import { I18nProvider } from '@/components/i18n-provider';
-import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
   title: 'Vaidhya Saradhi',
@@ -35,10 +35,7 @@ export default function RootLayout({
           <I18nProvider>
             <FirebaseClientProvider>
               <ActivityProvider>
-                <div className="relative z-10 flex flex-col min-h-screen">
-                  <AppHeader />
-                  {children}
-                </div>
+                {children}
                 <Toaster />
               </ActivityProvider>
             </FirebaseClientProvider>

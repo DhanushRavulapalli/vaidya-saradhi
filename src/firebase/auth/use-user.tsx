@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useFirebase } from '@/firebase/provider';
+import { useFirebase } from '@/firebase/client-provider';
 import type { User } from 'firebase/auth';
 
 export interface UserHookResult {
