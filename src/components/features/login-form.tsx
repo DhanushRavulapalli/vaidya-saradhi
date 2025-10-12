@@ -3,15 +3,27 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export function LoginForm() {
     const router = useRouter();
+    const { toast } = useToast();
+    const [userId, setUserId] = useState('');
+    const [password, setPassword] = useState('');
 
     const handleLogin = (e: React.FormEvent) => {
         e.preventDefault();
-        // For now, just redirect to the home page
-        router.push('/home');
+        if (userId === 'sarvajeeth' && password === 'dhanush') {
+            router.push('/home');
+        } else {
+            toast({
+                variant: 'destructive',
+                title: 'Login Failed',
+                description: 'Invalid user ID or password. Please try again.',
+            });
+        }
     }
 
     return (
@@ -25,11 +37,22 @@ export function LoginForm() {
                     <div className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="userid" className="text-white">User ID</Label>
-                            <Input id="userid" placeholder="Enter your User ID" />
+                            <Input 
+                                id="userid" 
+                                placeholder="Enter your User ID" 
+                                value={userId}
+                                onChange={(e) => setUserId(e.target.value)}
+                            />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="password" className="text-white">Password</Label>
-                            <Input id="password" type="password" placeholder="Enter your password" />
+                            <Input 
+                                id="password" 
+                                type="password" 
+                                placeholder="Enter your password" 
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                            />
                         </div>
                     </div>
                 </CardContent>
