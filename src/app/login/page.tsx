@@ -103,10 +103,11 @@ export default function LoginPage() {
         }
         // Reset reCAPTCHA to allow retries
         if(window.recaptchaVerifier) {
-            window.recaptchaVerifier.render().then((widgetId: any) => {
+            // @ts-ignore
+            window.recaptchaVerifier.render().then((widgetId) => {
                 // @ts-ignore
                 if(window.grecaptcha) {
-                  grecaptcha.reset(widgetId);
+                  window.grecaptcha.reset(widgetId);
                 }
             });
         }
@@ -246,4 +247,5 @@ declare global {
     grecaptcha: any;
   }
 }
+
 
