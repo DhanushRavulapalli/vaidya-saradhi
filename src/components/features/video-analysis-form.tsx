@@ -5,8 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useTranslation } from 'react-i18next';
 
 export function VideoAnalysisForm() {
+  const { t } = useTranslation();
   const [isLoading, setIsLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [isCameraOn, setIsCameraOn] = useState(false);
@@ -39,8 +41,8 @@ export function VideoAnalysisForm() {
       setHasCameraPermission(false);
       toast({
         variant: 'destructive',
-        title: 'Camera Not Supported',
-        description: 'Your browser does not support camera access.',
+        title: t('Camera Not Supported'),
+        description: t('Your browser does not support camera access.'),
       });
       return null;
     }
@@ -60,12 +62,12 @@ export function VideoAnalysisForm() {
       setIsCameraOn(false);
       toast({
         variant: 'destructive',
-        title: 'Camera Access Denied',
-        description: 'Please enable camera permissions in your browser settings to use this app.',
+        title: t('Camera Access Denied'),
+        description: t('Please enable camera permissions in your browser settings to use this app.'),
       });
       return null;
     }
-  }, [toast, stopStream]);
+  }, [toast, stopStream, t]);
 
 
   useEffect(() => {
@@ -128,8 +130,8 @@ export function VideoAnalysisForm() {
     setTimeout(() => {
       setIsLoading(false);
       toast({
-        title: 'Analysis Submitted',
-        description: 'Your video has been sent for analysis (demo).',
+        title: t('Analysis Submitted'),
+        description: t('Your video has been sent for analysis (demo).'),
       });
     }, 2000);
   };
@@ -139,9 +141,9 @@ export function VideoAnalysisForm() {
       <CardHeader className="text-center">
         <CardTitle className="flex items-center justify-center gap-2">
           <Video />
-          Record a Video of Your Symptom
+          {t('Record Video Symptom')}
         </CardTitle>
-        <CardDescription>Record a short video of your symptom (e.g., a tremor, cough, or limited movement).</CardDescription>
+        <CardDescription>{t('Record Video Symptom Description')}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-4">
         <div className="w-full max-w-md border-2 border-dashed rounded-lg p-2 bg-black">
@@ -159,9 +161,9 @@ export function VideoAnalysisForm() {
         {hasCameraPermission === false && (
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>Camera Access Required</AlertTitle>
+            <AlertTitle>{t('Camera Access Required')}</AlertTitle>
             <AlertDescription>
-              Please allow camera access in your browser to use this feature.
+              {t('Please allow camera access in your browser to use this feature.')}
             </AlertDescription>
           </Alert>
         )}
@@ -172,22 +174,22 @@ export function VideoAnalysisForm() {
             {!isCameraOn && !isRecording && (
                 <Button onClick={startLiveStream} disabled={hasCameraPermission === false}>
                     <Camera />
-                    Turn on Camera
+                    {t('Turn on Camera')}
                 </Button>
             )}
             {isCameraOn && (
               <Button onClick={isRecording ? handleStopRecording : handleStartRecording} disabled={hasCameraPermission !== true}>
                 {isRecording ? <Pause /> : <Play />}
-                {isRecording ? 'Stop Recording' : 'Start Recording'}
+                {isRecording ? t('Stop Recording') : t('Start Recording')}
               </Button>
             )}
           </>
         ) : (
             <>
-                <Button onClick={handleReset} variant="outline">Record Again</Button>
+                <Button onClick={handleReset} variant="outline">{t('Record Again')}</Button>
                 <Button onClick={handleAnalyze} disabled={isLoading}>
                     {isLoading ? <Loader2 className="animate-spin" /> : <Sparkles />}
-                    Analyze Video
+                    {t('Analyze Video')}
                 </Button>
             </>
         )}

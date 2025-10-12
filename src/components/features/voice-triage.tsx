@@ -10,8 +10,36 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Label } from '../ui/label';
 import { useActivity } from '@/context/activity-context';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
+
+const languages = [
+    { code: 'en-US', name: 'English (US)' },
+    { code: 'as-IN', name: 'Assamese' },
+    { code: 'bn-IN', name: 'Bengali' },
+    { code: 'brx-IN', name: 'Bodo' },
+    { code: 'doi-IN', name: 'Dogri' },
+    { code: 'gu-IN', name: 'Gujarati' },
+    { code: 'hi-IN', name: 'Hindi' },
+    { code: 'kn-IN', name: 'Kannada' },
+    { code: 'ks-IN', name: 'Kashmiri' },
+    { code: 'kok-IN', name: 'Konkani' },
+    { code: 'mai-IN', name: 'Maithili' },
+    { code: 'ml-IN', name: 'Malayalam' },
+    { code: 'mni-IN', name: 'Manipuri' },
+    { code: 'mr-IN', name: 'Marathi' },
+    { code: 'ne-IN', name: 'Nepali' },
+    { code: 'or-IN', name: 'Odia' },
+    { code: 'pa-IN', name: 'Punjabi' },
+    { code: 'sa-IN', name: 'Sanskrit' },
+    { code: 'sat-IN', name: 'Santali' },
+    { code: 'sd-IN', name: 'Sindhi' },
+    { code: 'ta-IN', name: 'Tamil' },
+    { code: 'te-IN', name: 'Telugu' },
+    { code: 'ur-IN', name: 'Urdu' },
+];
 
 export function VoiceTriage() {
+  const { t } = useTranslation();
   const [isRecording, setIsRecording] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<VoiceBasedAISymptomTriageOutput | null>(null);
@@ -26,8 +54,8 @@ export function VoiceTriage() {
   const getMicrophonePermission = async () => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         toast({
-            title: 'Media Devices Not Supported',
-            description: 'Your browser does not support the Media Devices API.',
+            title: t('Media Devices Not Supported'),
+            description: t('Your browser does not support the Media Devices API.'),
             variant: 'destructive',
         });
         return null;
@@ -38,8 +66,8 @@ export function VoiceTriage() {
     } catch (error) {
       console.error('Error accessing microphone:', error);
       toast({
-        title: 'Microphone Access Denied',
-        description: 'Please enable microphone permissions in your browser settings.',
+        title: t('Microphone Access Denied'),
+        description: t('Please enable microphone permissions in your browser settings.'),
         variant: 'destructive',
       });
       return null;
@@ -114,8 +142,8 @@ export function VoiceTriage() {
   const handleAnalyze = async () => {
     if (!audioDataUri) {
       toast({
-        title: 'No recording found',
-        description: 'Please record your symptoms first.',
+        title: t('No recording found'),
+        description: t('Please record your symptoms first.'),
         variant: 'destructive',
       });
       return;
@@ -143,8 +171,8 @@ export function VoiceTriage() {
     } catch (error) {
       console.error('Analysis failed:', error);
       toast({
-        title: 'Analysis Failed',
-        description: 'Something went wrong. Please try again.',
+        title: t('Analysis Failed'),
+        description: t('Something went wrong. Please try again.'),
         variant: 'destructive',
       });
     } finally {
@@ -180,41 +208,21 @@ export function VoiceTriage() {
       <CardHeader className="text-center">
         <CardTitle className="flex items-center justify-center gap-2">
           <Mic />
-          Speak Symptoms
+          {t('Speak Symptoms')}
         </CardTitle>
-        <CardDescription>Describe your symptoms in your local language. We'll analyze them for you.</CardDescription>
+        <CardDescription>{t('Speak Symptoms Description')}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-4">
         <div className='w-full max-w-sm space-y-2'>
-            <Label htmlFor='language-select' className='flex items-center gap-2 text-muted-foreground'><Languages size={16}/> Language</Label>
+            <Label htmlFor='language-select' className='flex items-center gap-2 text-muted-foreground'><Languages size={16}/> {t('Language')}</Label>
             <Select value={language} onValueChange={setLanguage}>
                 <SelectTrigger id='language-select' className="w-full md:w-1/2">
-                    <SelectValue placeholder="Select language" />
+                    <SelectValue placeholder={t('Select language')} />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="en-US">English (US)</SelectItem>
-                    <SelectItem value="as-IN">Assamese</SelectItem>
-                    <SelectItem value="bn-IN">Bengali</SelectItem>
-                    <SelectItem value="brx-IN">Bodo</SelectItem>
-                    <SelectItem value="doi-IN">Dogri</SelectItem>
-                    <SelectItem value="gu-IN">Gujarati</SelectItem>
-                    <SelectItem value="hi-IN">Hindi</SelectItem>
-                    <SelectItem value="kn-IN">Kannada</SelectItem>
-                    <SelectItem value="ks-IN">Kashmiri</SelectItem>
-                    <SelectItem value="kok-IN">Konkani</SelectItem>
-                    <SelectItem value="mai-IN">Maithili</SelectItem>
-                    <SelectItem value="ml-IN">Malayalam</SelectItem>
-                    <SelectItem value="mni-IN">Manipuri</SelectItem>
-                    <SelectItem value="mr-IN">Marathi</SelectItem>
-                    <SelectItem value="ne-IN">Nepali</SelectItem>
-                    <SelectItem value="or-IN">Odia</SelectItem>
-                    <SelectItem value="pa-IN">Punjabi</SelectItem>
-                    <SelectItem value="sa-IN">Sanskrit</SelectItem>
-                    <SelectItem value="sat-IN">Santali</SelectItem>
-                    <SelectItem value="sd-IN">Sindhi</SelectItem>
-                    <SelectItem value="ta-IN">Tamil</SelectItem>
-                    <SelectItem value="te-IN">Telugu</SelectItem>
-                    <SelectItem value="ur-IN">Urdu</SelectItem>
+                    {languages.map(lang => (
+                        <SelectItem key={lang.code} value={lang.code}>{t(lang.name)}</SelectItem>
+                    ))}
                 </SelectContent>
             </Select>
         </div>
@@ -230,7 +238,7 @@ export function VoiceTriage() {
       <CardFooter className="justify-center">
         <Button onClick={handleAnalyze} disabled={isLoading || isRecording || !audioDataUri}>
           {isLoading ? <Loader2 className="animate-spin" /> : <Sparkles />}
-          Analyze Voice
+          {t('Analyze Voice')}
         </Button>
       </CardFooter>
     </Card>

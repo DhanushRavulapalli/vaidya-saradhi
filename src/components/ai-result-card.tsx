@@ -5,6 +5,7 @@ import { Progress } from '@/components/ui/progress';
 import { ArrowLeft, Loader2, Stethoscope, Volume2 } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 
 interface AIResultCardProps {
   title: string;
@@ -18,6 +19,7 @@ interface AIResultCardProps {
 }
 
 export function AIResultCard({ title, diagnosis, confidence, howToHandle, medicationSuggestion, precautions, language = 'en-US', onReset }: AIResultCardProps) {
+  const { t } = useTranslation();
   const confidencePercent = Math.round(confidence * 100);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -84,41 +86,41 @@ export function AIResultCard({ title, diagnosis, confidence, howToHandle, medica
     <Card>
       <CardHeader className="flex-row items-center justify-between">
         <div>
-          <CardTitle>{title}</CardTitle>
-          <CardDescription>This is a preliminary analysis. Always consult a doctor for a final diagnosis.</CardDescription>
+          <CardTitle>{t(title)}</CardTitle>
+          <CardDescription>{t('AI Preliminary Analysis')}</CardDescription>
         </div>
         <Button variant="outline" size="icon" onClick={handleSpeakAll} className="h-10 w-10 shrink-0">
           {isSpeaking ? <Loader2 className="animate-spin" /> : <Volume2 />}
-          <span className="sr-only">Speak all recommendations</span>
+          <span className="sr-only">{t('Speak all recommendations')}</span>
         </Button>
       </CardHeader>
       <CardContent className="space-y-6">
         <div>
-          <h3 className="font-semibold text-lg">Potential Condition</h3>
+          <h3 className="font-semibold text-lg">{t('Potential Condition')}</h3>
           <p className="text-xl text-primary font-bold">{diagnosis}</p>
         </div>
         <div>
           <div className="flex justify-between text-sm mb-1">
-            <h3 className="font-semibold">Confidence Score</h3>
+            <h3 className="font-semibold">{t('Confidence Score')}</h3>
             <span className="font-bold text-primary">{confidencePercent}%</span>
           </div>
           <Progress value={confidencePercent} />
         </div>
         {howToHandle && (
           <div>
-            <h3 className="font-semibold text-lg">How to Handle</h3>
+            <h3 className="font-semibold text-lg">{t('How to Handle')}</h3>
             <p>{howToHandle}</p>
           </div>
         )}
         {medicationSuggestion && (
           <div>
-            <h3 className="font-semibold text-lg">Medication Suggestion</h3>
+            <h3 className="font-semibold text-lg">{t('Medication Suggestion')}</h3>
             <p>{medicationSuggestion}</p>
           </div>
         )}
         {precautions && (
             <div>
-              <h3 className="font-semibold text-lg">Precautions & Next Steps</h3>
+              <h3 className="font-semibold text-lg">{t('Precautions & Next Steps')}</h3>
               <p>{precautions}</p>
             </div>
         )}
@@ -126,12 +128,12 @@ export function AIResultCard({ title, diagnosis, confidence, howToHandle, medica
       <CardFooter className="flex flex-col sm:flex-row gap-2">
         <Button onClick={onReset} variant="outline" className="w-full sm:w-auto">
           <ArrowLeft />
-          New Analysis
+          {t('New Analysis')}
         </Button>
         <Link href="/consultation" className="w-full sm:w-auto">
           <Button className="w-full">
             <Stethoscope />
-            Consult a Doctor
+            {t('Consult a Doctor')}
           </Button>
         </Link>
       </CardFooter>

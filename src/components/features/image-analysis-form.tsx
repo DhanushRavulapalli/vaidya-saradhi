@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { AIResultCard } from '../ai-result-card';
 import { useActivity } from '@/context/activity-context';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 
 const formSchema = z.object({
   photoDataUri: z.string().min(1, 'Please upload an image.'),
@@ -20,6 +21,7 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 export function ImageBasedAnalysisForm() {
+  const { t } = useTranslation();
   const [analysisResult, setAnalysisResult] = useState<ImageBasedSkinConditionAnalysisOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
@@ -67,8 +69,8 @@ export function ImageBasedAnalysisForm() {
     } catch (error) {
       console.error('Analysis failed:', error);
       toast({
-        title: 'Analysis Failed',
-        description: 'Something went wrong. Please try again.',
+        title: t('Analysis Failed'),
+        description: t('Something went wrong. Please try again.'),
         variant: 'destructive',
       });
     } finally {
@@ -101,9 +103,9 @@ export function ImageBasedAnalysisForm() {
         <CardHeader className="text-center">
           <CardTitle className="flex items-center justify-center gap-2">
             <Camera />
-            Upload Symptoms
+            {t('Upload Symptoms')}
           </CardTitle>
-          <CardDescription>Upload a photo of a skin rash or other visual symptom for analysis.</CardDescription>
+          <CardDescription>{t('Upload Symptoms Description')}</CardDescription>
         </CardHeader>
         <CardContent className="flex justify-center">
           <label
@@ -111,11 +113,11 @@ export function ImageBasedAnalysisForm() {
             className="flex w-48 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-border p-6 text-center hover:border-primary"
           >
             {preview ? (
-              <img src={preview} alt="Symptom preview" className="mx-auto h-24 w-24 rounded-md object-cover" />
+              <img src={preview} alt={t('Symptom preview')} className="mx-auto h-24 w-24 rounded-md object-cover" />
             ) : (
               <div className="flex flex-col items-center gap-2 text-muted-foreground">
                 <Camera className="h-8 w-8" />
-                <span>Click to upload</span>
+                <span>{t('Click to upload')}</span>
               </div>
             )}
           </label>
@@ -124,7 +126,7 @@ export function ImageBasedAnalysisForm() {
         <CardFooter className="justify-center">
           <Button type="submit" disabled={isLoading || !form.formState.isValid}>
             {isLoading ? <Loader2 className="animate-spin" /> : <Sparkles />}
-            Analyze Image
+            {t('Analyze Image')}
           </Button>
         </CardFooter>
       </form>

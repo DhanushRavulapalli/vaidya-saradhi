@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { interpretTestResults, InterpretTestResultsOutput } from '@/ai/flows/diagnostic-test-result-interpretation';
 import { useToast } from '@/hooks/use-toast';
 import { AIResultCard } from '../ai-result-card';
+import { useTranslation } from 'react-i18next';
 
 const formSchema = z.object({
   testType: z.string().min(1, 'Please select a test type.'),
@@ -22,6 +23,7 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 export function DiagnosticTestForm() {
+  const { t } = useTranslation();
   const [analysisResult, setAnalysisResult] = useState<InterpretTestResultsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
@@ -58,8 +60,8 @@ export function DiagnosticTestForm() {
     } catch (error) {
       console.error('Interpretation failed:', error);
       toast({
-        title: 'Interpretation Failed',
-        description: 'Something went wrong. Please try again.',
+        title: t('Interpretation Failed'),
+        description: t('Something went wrong. Please try again.'),
         variant: 'destructive',
       });
     } finally {
@@ -91,9 +93,9 @@ export function DiagnosticTestForm() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <FlaskConical />
-          Scan Diagnostic Test
+          {t('Scan Diagnostic Test')}
         </CardTitle>
-        <CardDescription>Upload a photo of your test kit (e.g., urine strip, glucometer) for AI interpretation.</CardDescription>
+        <CardDescription>{t('Scan Diagnostic Test Description')}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -103,17 +105,17 @@ export function DiagnosticTestForm() {
               name="testType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Test Type</FormLabel>
+                  <FormLabel>{t('Test Type')}</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a test type" />
+                        <SelectValue placeholder={t('Select a test type')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="Urine Strip">Urine Strip</SelectItem>
-                      <SelectItem value="Glucometer">Glucometer</SelectItem>
-                      <SelectItem value="BP Monitor">BP Monitor</SelectItem>
+                      <SelectItem value="Urine Strip">{t('Urine Strip')}</SelectItem>
+                      <SelectItem value="Glucometer">{t('Glucometer')}</SelectItem>
+                      <SelectItem value="BP Monitor">{t('BP Monitor')}</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -126,7 +128,7 @@ export function DiagnosticTestForm() {
               name="testImage"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Test Result Image</FormLabel>
+                  <FormLabel>{t('Test Result Image')}</FormLabel>
                   <FormControl>
                     <div>
                       <label
@@ -134,11 +136,11 @@ export function DiagnosticTestForm() {
                         className="flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-border p-6 text-center hover:border-primary"
                       >
                         {preview ? (
-                          <img src={preview} alt="Test preview" className="mx-auto max-h-48 rounded-md object-contain" />
+                          <img src={preview} alt={t('Test preview')} className="mx-auto max-h-48 rounded-md object-contain" />
                         ) : (
                           <div className="flex flex-col items-center gap-2 text-muted-foreground">
                             <Camera className="h-8 w-8" />
-                            <span>Click to upload image</span>
+                            <span>{t('Click to upload image')}</span>
                           </div>
                         )}
                       </label>
@@ -152,7 +154,7 @@ export function DiagnosticTestForm() {
             
             <Button type="submit" className="w-full" disabled={isLoading || !form.formState.isValid}>
               {isLoading ? <Loader2 className="animate-spin" /> : <Sparkles />}
-              Interpret Results
+              {t('Interpret Results')}
             </Button>
           </form>
         </Form>
