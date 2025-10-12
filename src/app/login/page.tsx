@@ -54,7 +54,7 @@ export default function LoginPage() {
 
   // Set up reCAPTCHA verifier
   useEffect(() => {
-    if (auth) {
+    if (auth && !window.recaptchaVerifier) {
       window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
         'size': 'invisible',
         'callback': (response: any) => {
@@ -87,16 +87,27 @@ export default function LoginPage() {
         });
     } catch (error: any) {
         console.error("OTP send failed:", error);
-        toast({
-            title: 'OTP Send Failed',
-            description: error.message || 'Could not send verification code. Please try again.',
-            variant: 'destructive',
-        });
+        if (error.code === 'auth/operation-not-allowed') {
+          toast({
+              title: 'Authentication Method Not Enabled',
+              description: "Phone number sign-in is not enabled for this project. Please enable it in your Firebase console under Authentication > Sign-in method.",
+              variant: 'destructive',
+              duration: 9000,
+          });
+        } else {
+           toast({
+              title: 'OTP Send Failed',
+              description: error.message || 'Could not send verification code. Please try again.',
+              variant: 'destructive',
+          });
+        }
         // Reset reCAPTCHA to allow retries
         if(window.recaptchaVerifier) {
             window.recaptchaVerifier.render().then((widgetId: any) => {
                 // @ts-ignore
-                grecaptcha.reset(widgetId);
+                if(window.grecaptcha) {
+                  grecaptcha.reset(widgetId);
+                }
             });
         }
     } finally {
@@ -232,5 +243,7 @@ export default function LoginPage() {
 declare global {
   interface Window {
     recaptchaVerifier: RecaptchaVerifier;
+    grecaptcha: any;
   }
 }
+
