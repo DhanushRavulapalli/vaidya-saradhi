@@ -8,19 +8,19 @@ import { ActivityProvider } from '@/context/activity-context';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-      disableTransitionOnChange
-    >
-      <I18nProvider>
-        <FirebaseClientProvider>
-          <ActivityProvider>
-            {children}
-          </ActivityProvider>
-        </FirebaseClientProvider>
-      </I18nProvider>
-    </ThemeProvider>
+    <FirebaseClientProvider>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        disableTransitionOnChange
+      >
+        <I18nProvider>
+            <ActivityProvider>
+              {children}
+            </ActivityProvider>
+        </I18nProvider>
+      </ThemeProvider>
+    </FirebaseClientProvider>
   );
 }
