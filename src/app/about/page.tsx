@@ -11,18 +11,16 @@ export default function AboutPage() {
     const { t } = useTranslation();
     return (
         <MainLayout>
-            <div className="grid gap-8 md:grid-cols-2">
-                <div className="space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>{t('Our Mission')}</CardTitle>
-                        </CardHeader>
-                        <CardContent className="text-muted-foreground space-y-4">
-                            <p>{t('Mission Statement 1')}</p>
-                            <p>{t('Mission Statement 2')}</p>
-                        </CardContent>
-                    </Card>
-                </div>
+            <div className="grid gap-8 md:grid-cols-1">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{t('Our Mission')}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="text-muted-foreground space-y-4">
+                        <p>{t('Mission Statement 1')}</p>
+                        <p>{t('Mission Statement 2')}</p>
+                    </CardContent>
+                </Card>
                 <Card>
                     <CardHeader>
                         <CardTitle>{t('Contact Us')}</CardTitle>
