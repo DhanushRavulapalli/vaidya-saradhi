@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
@@ -5,7 +6,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { ActivityProvider } from '@/context/activity-context';
 import { AppHeader } from '@/components/layout/header';
 import { I18nProvider } from '@/components/i18n-provider';
-import { FirebaseClientProvider } from '@/firebase';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
   title: 'Vaidhya Saradhi',
