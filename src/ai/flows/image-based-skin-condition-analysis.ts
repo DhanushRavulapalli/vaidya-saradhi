@@ -23,6 +23,7 @@ const ImageBasedSkinConditionAnalysisOutputSchema = z.object({
   diagnosis: z.string().describe('A preliminary diagnosis of the skin condition.'),
   confidenceScore: z.number().describe('The confidence score (0-1) of the diagnosis.'),
   howToHandle: z.string().describe('Instructions on how to handle the current symptoms (e.g., keep the area clean).'),
+  homeRemedy: z.string().describe('A simple, safe home remedy for the condition.'),
   medicationSuggestion: z.string().describe('A basic, over-the-counter medication suggestion, including dosage and duration.'),
   precautions: z.string().describe('Precautions to take to prevent the condition from worsening or recurring, including the recommendation to see a doctor.'),
 });
@@ -44,8 +45,9 @@ Your task is to:
 1. Provide a preliminary 'diagnosis' of the skin condition.
 2. Provide a 'confidenceScore' between 0 and 1.
 3. Provide clear, simple instructions for 'howToHandle' (e.g., 'Keep the area clean and dry. Avoid scratching.').
-4. Provide a basic, over-the-counter 'medicationSuggestion', including the name of the medicine, how many times a day it should be taken, and for how many days.
-5. Provide simple 'precautions' to take. This must include the clear recommendation to consult a doctor for a proper diagnosis and prescription.
+4. Provide a simple and safe 'homeRemedy' for the condition.
+5. Provide a basic, over-the-counter 'medicationSuggestion', including the name of the medicine, how many times a day it should be taken, and for how many days.
+6. Provide simple 'precautions' to take. This must include the clear recommendation to consult a doctor for a proper diagnosis and prescription.
 
 Image: {{media url=photoDataUri}}
 

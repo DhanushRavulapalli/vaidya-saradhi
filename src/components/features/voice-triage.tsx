@@ -174,6 +174,7 @@ export function VoiceTriage() {
         diagnosis={analysisResult.conditionPrediction}
         confidence={analysisResult.confidenceScore}
         howToHandle={analysisResult.howToHandle}
+        homeRemedy={analysisResult.homeRemedy}
         medicationSuggestion={analysisResult.medicationSuggestion}
         precautions={analysisResult.precautions}
         language={i18n.language}

@@ -27,6 +27,7 @@ const VoiceBasedAISymptomTriageOutputSchema = z.object({
   conditionPrediction: z.string().describe('The predicted medical condition.'),
   confidenceScore: z.number().describe('The confidence score of the prediction (0-1).'),
   howToHandle: z.string().describe('Instructions on how to handle the current symptoms (e.g., rest, hydration).'),
+  homeRemedy: z.string().describe('A simple, safe home remedy for the condition.'),
   medicationSuggestion: z.string().describe('A basic, over-the-counter medication suggestion, including dosage and duration.'),
   precautions: z.string().describe('Precautions to take to prevent the condition from worsening or recurring.'),
   shouldReferToDoctor: z.boolean().describe('Whether the user should be referred to a doctor.'),
@@ -66,10 +67,11 @@ const prompt = ai.definePrompt({
   2. Identify a potential medical condition.
   3. Provide a confidence score for your prediction.
   4. Provide clear, simple instructions for 'howToHandle' (e.g., 'Drink plenty of fluids and get rest.').
-  5. Provide a basic, over-the-counter 'medicationSuggestion', including the name of the medicine, how many times a day it should be taken, and for how many days.
-  6. Provide simple 'precautions' to take.
-  7. Determine if the user 'shouldReferToDoctor' (always true).
-  8. A clear statement that the user must consult a doctor for a proper diagnosis and prescription must be included in the 'precautions' field.
+  5. Provide a simple and safe 'homeRemedy' for the condition.
+  6. Provide a basic, over-the-counter 'medicationSuggestion', including the name of the medicine, how many times a day it should be taken, and for how many days.
+  7. Provide simple 'precautions' to take.
+  8. Determine if the user 'shouldReferToDoctor' (always true).
+  9. A clear statement that the user must consult a doctor for a proper diagnosis and prescription must be included in the 'precautions' field.
 
   Here is the voice recording of the user:
   {{media url=voiceDataUri}}

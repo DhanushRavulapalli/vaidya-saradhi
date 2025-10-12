@@ -29,6 +29,7 @@ const InterpretTestResultsOutputSchema = z.object({
     .describe('The interpretation of the test results, including specific values and their meaning.'),
   confidenceScore: z.number().describe('The confidence score of the interpretation (0-1).'),
   howToHandle: z.string().describe('Instructions on how to handle the current situation based on the results.'),
+  homeRemedy: z.string().describe('A simple, safe home remedy based on the results.'),
   medicationSuggestion: z.string().describe('A basic medication or lifestyle suggestion based on the results, including dosage and duration if applicable.'),
   precautions: z.string().describe('Precautions or next steps, including the clear recommendation to see a doctor for a definitive interpretation and treatment plan.'),
 });
@@ -48,8 +49,9 @@ Your task is to:
 2. Then, provide an 'interpretation' of the test results, including specific values if visible in the image.
 3. Provide a 'confidenceScore' for the interpretation (0-1).
 4. Provide 'howToHandle' instructions based on the results.
-5. Provide a basic 'medicationSuggestion' if applicable. This suggestion must include the name of the medicine, how many times a day it should be taken, and for how many days.
-6. Provide 'precautions' and next steps. This field must include a clear statement that the user should consult a doctor for a definitive diagnosis and treatment plan.
+5. Provide a simple and safe 'homeRemedy' based on the results.
+6. Provide a basic 'medicationSuggestion' if applicable. This suggestion must include the name of the medicine, how many times a day it should be taken, and for how many days.
+7. Provide 'precautions' and next steps. This field must include a clear statement that the user should consult a doctor for a definitive diagnosis and treatment plan.
 
 Test Image: {{media url=testImage}}
 

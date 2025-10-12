@@ -199,6 +199,7 @@ export function ImageBasedAnalysisForm() {
         diagnosis={analysisResult.diagnosis}
         confidence={analysisResult.confidenceScore}
         howToHandle={analysisResult.howToHandle}
+        homeRemedy={analysisResult.homeRemedy}
         medicationSuggestion={analysisResult.medicationSuggestion}
         precautions={analysisResult.precautions}
         language="en-US" // Defaulting to English for this form
@@ -282,5 +283,3 @@ export function ImageBasedAnalysisForm() {
     </Card>
   );
 }
-
-    

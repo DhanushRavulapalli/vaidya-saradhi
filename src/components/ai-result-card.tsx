@@ -12,13 +12,14 @@ interface AIResultCardProps {
   diagnosis: string;
   confidence: number;
   howToHandle?: string;
+  homeRemedy?: string;
   medicationSuggestion?: string;
   precautions?: string;
   language?: string;
   onReset: () => void;
 }
 
-export function AIResultCard({ title, diagnosis, confidence, howToHandle, medicationSuggestion, precautions, language = 'en-US', onReset }: AIResultCardProps) {
+export function AIResultCard({ title, diagnosis, confidence, howToHandle, homeRemedy, medicationSuggestion, precautions, language = 'en-US', onReset }: AIResultCardProps) {
   const { t } = useTranslation();
   const confidencePercent = Math.round(confidence * 100);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -31,7 +32,7 @@ export function AIResultCard({ title, diagnosis, confidence, howToHandle, medica
       return;
     }
 
-    const textToSpeak = [howToHandle, medicationSuggestion, precautions].filter(Boolean).join('. ');
+    const textToSpeak = [howToHandle, homeRemedy, medicationSuggestion, precautions].filter(Boolean).join('. ');
     if (!textToSpeak || !('speechSynthesis' in window)) {
         console.error("Speech Synthesis not supported.");
         return;
@@ -111,6 +112,12 @@ export function AIResultCard({ title, diagnosis, confidence, howToHandle, medica
             <h3 className="font-semibold text-lg">{t('How to Handle')}</h3>
             <p>{howToHandle}</p>
           </div>
+        )}
+        {homeRemedy && (
+            <div>
+              <h3 className="font-semibold text-lg">{t('Home Remedy')}</h3>
+              <p>{homeRemedy}</p>
+            </div>
         )}
         {medicationSuggestion && (
           <div>
