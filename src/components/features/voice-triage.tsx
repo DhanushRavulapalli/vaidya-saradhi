@@ -56,9 +56,6 @@ export function VoiceTriage() {
       setTranscribedText('');
       audioChunksRef.current = [];
       
-      const mediaRecorder = new MediaRecorder(stream);
-      mediaRecorderRef.current = mediaRecorder;
-
       const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
       recognition.lang = i18n.language;
       recognition.interimResults = true;
@@ -77,6 +74,9 @@ export function VoiceTriage() {
       };
       
       recognition.start();
+
+      const mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+      mediaRecorderRef.current = mediaRecorder;
 
       mediaRecorder.ondataavailable = (event) => {
         if (event.data.size > 0) {
@@ -213,7 +213,7 @@ export function VoiceTriage() {
           {isRecording ? <Pause className="h-8 w-8" /> : <Mic className="h-8 w-8" />}
         </Button>
         {transcribedText && (
-          <div className="w-full p-3 border rounded-md bg-muted text-muted-foreground">
+          <div className="w-full p-3 border rounded-md bg-muted text-muted-foreground text-sm">
             {transcribedText}
           </div>
         )}

@@ -7,16 +7,19 @@ import {
   Info,
   Languages,
   LogOut,
+  Menu,
   Moon,
   Settings,
   Stethoscope,
   Sun,
   User,
+  X,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
+import { useState } from 'react';
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -34,6 +37,9 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+
 
 const languages = [
     { code: 'en', name: 'English' },
@@ -41,26 +47,77 @@ const languages = [
     { code: 'te', name: 'Telugu' },
 ];
 
+const navLinks = [
+  { href: "/home", label: 'AI Assistant' },
+  { href: "/diagnostics", label: 'Diagnostic Tests' },
+  { href: "/consultation", label: 'Consult a Doctor' },
+  { href: "/records", label: 'Health Records' },
+  { href: "/activity", label: 'Activity' },
+  { href: "/about", label: 'About Us' },
+];
+
+
 export function AppHeader() {
   const pathname = usePathname();
   const { setTheme } = useTheme();
   const { t, i18n } = useTranslation();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm lg:px-6">
-      <Link href="/home" className="flex items-center gap-2 font-bold">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm lg:px-6">
+      <Link href="/home" className="flex items-center gap-2 font-bold mr-6">
         <span className="text-xl">Vaidhya Saradhi</span>
       </Link>
-      <nav className="ml-auto flex items-center gap-4 sm:gap-6">
-        <Link href="/home" className={`text-sm font-medium transition-colors hover:text-primary ${pathname === "/home" ? "" : "text-muted-foreground"}`}>{t('AI Assistant')}</Link>
-        <Link href="/diagnostics" className={`text-sm font-medium transition-colors hover:text-primary ${pathname === "/diagnostics" ? "" : "text-muted-foreground"}`}>{t('Diagnostic Tests')}</Link>
-        <Link href="/consultation" className={`text-sm font-medium transition-colors hover:text-primary ${pathname === "/consultation" ? "" : "text-muted-foreground"}`}>{t('Consult a Doctor')}</Link>
-        <Link href="/records" className={`text-sm font-medium transition-colors hover:text-primary ${pathname === "/records" ? "" : "text-muted-foreground"}`}>{t('Health Records')}</Link>
-        <Link href="/activity" className={`text-sm font-medium transition-colors hover:text-primary ${pathname === "/activity" ? "" : "text-muted-foreground"}`}>{t('Activity')}</Link>
-        <Link href="/about" className={`text-sm font-medium transition-colors hover:text-primary ${pathname === "/about" ? "" : "text-muted-foreground"}`}>{t('About Us')}</Link>
+      
+      {/* Desktop Navigation */}
+      <nav className="hidden md:flex items-center gap-4 lg:gap-6">
+        {navLinks.map(link => (
+            <Link 
+              key={link.href}
+              href={link.href} 
+              className={cn(
+                "text-sm font-medium transition-colors hover:text-primary",
+                pathname === link.href ? "" : "text-muted-foreground"
+              )}>
+                {t(link.label)}
+            </Link>
+        ))}
       </nav>
 
-      <div className="ml-auto flex items-center gap-4">
+      <div className="ml-auto flex items-center gap-2 sm:gap-4">
+        {/* Mobile Navigation */}
+        <div className="md:hidden">
+            <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+                <SheetTrigger asChild>
+                    <Button variant="ghost" size="icon">
+                        <Menu />
+                        <span className="sr-only">Open Menu</span>
+                    </Button>
+                </SheetTrigger>
+                <SheetContent side="left">
+                    <div className="flex flex-col gap-6 p-6">
+                        <Link href="/home" className="flex items-center gap-2 font-bold" onClick={() => setIsMobileMenuOpen(false)}>
+                            <span className="text-xl">Vaidhya Saradhi</span>
+                        </Link>
+                        <nav className="grid gap-4">
+                        {navLinks.map(link => (
+                            <Link 
+                              key={link.href}
+                              href={link.href} 
+                              onClick={() => setIsMobileMenuOpen(false)}
+                              className={cn(
+                                "text-lg font-medium transition-colors hover:text-primary",
+                                pathname === link.href ? "" : "text-muted-foreground"
+                              )}>
+                                {t(link.label)}
+                            </Link>
+                        ))}
+                        </nav>
+                    </div>
+                </SheetContent>
+            </Sheet>
+        </div>
+        
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-8 w-8 rounded-full">
