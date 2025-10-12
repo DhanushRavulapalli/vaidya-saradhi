@@ -1,3 +1,4 @@
+
 'use client';
 import {
   Bot,
@@ -15,9 +16,10 @@ import {
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useState } from 'react';
+import { signOut } from "firebase/auth";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -38,6 +40,7 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/firebase";
 
 
 const languages = [
@@ -61,12 +64,21 @@ export function AppHeader() {
   const { t, i18n } = useTranslation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { toast } = useToast();
+  const auth = useAuth();
+  const router = useRouter();
 
   const handleNotImplemented = () => {
     toast({
       title: "Feature not implemented",
       description: "This feature will be available in a future update.",
     });
+  };
+
+  const handleLogout = async () => {
+    if (auth) {
+      await signOut(auth);
+      router.push('/login');
+    }
   };
 
   return (
@@ -192,11 +204,9 @@ export function AppHeader() {
               </DropdownMenuPortal>
             </DropdownMenuSub>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
-                <Link href="/login" className="flex items-center w-full">
-                    <LogOut className="mr-2" />
-                    <span>{t('Log out')}</span>
-                </Link>
+            <DropdownMenuItem onClick={handleLogout}>
+              <LogOut className="mr-2" />
+              <span>{t('Log out')}</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
