@@ -51,9 +51,7 @@ export const ActivityProvider = ({ children }: { children: ReactNode }) => {
   }, [firestore, user?.uid]);
 
   useEffect(() => {
-    if (isUserLoading) return; // Wait until user state is resolved.
-
-    if (!latestDiagnosticQuery) {
+    if (isUserLoading || !latestDiagnosticQuery) {
       setCurrentDiagnosticId(null);
       setPrimaryDisease(null);
       return;
