@@ -1,3 +1,4 @@
+
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -30,8 +31,8 @@ export default function LoginPage() {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      phone: '',
-      password: '',
+      phone: '8008992170',
+      password: 'dhanush',
     },
   });
 
@@ -145,3 +146,4 @@ export default function LoginPage() {
     </div>
   );
 }
+
