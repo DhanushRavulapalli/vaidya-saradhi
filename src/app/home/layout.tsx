@@ -1,3 +1,4 @@
+
 'use client';
 import { AppHeader } from '@/components/layout/header';
 import { MainLayout } from '@/components/layout/main-layout';
