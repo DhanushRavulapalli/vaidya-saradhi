@@ -17,8 +17,8 @@ export function LoginForm() {
     return (
         <Card className="w-full max-w-sm">
             <CardHeader className="text-center">
-                <CardTitle className="text-2xl">Vaidhya Saradhi</CardTitle>
-                <CardDescription>Welcome! Please login to continue.</CardDescription>
+                <CardTitle className="text-2xl text-white">Vaidhya Saradhi</CardTitle>
+                <CardDescription className="text-yellow-300">Welcome! Please login to continue.</CardDescription>
             </CardHeader>
             <form onSubmit={handleLogin}>
                 <CardContent>
