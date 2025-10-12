@@ -1,42 +1,145 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser } from '@/firebase';
-import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
-import { Loader2 } from 'lucide-react';
+import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
+import { Loader2, KeyRound, AtSign } from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
+
+const formSchema = z.object({
+  email: z.string().email('Please enter a valid email address.'),
+  password: z.string().min(6, 'Password must be at least 6 characters.'),
+});
+
+type FormValues = z.infer<typeof formSchema>;
 
 export default function LoginPage() {
   const router = useRouter();
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const { toast } = useToast();
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+  });
 
   useEffect(() => {
     // If a user object exists, they are logged in. Redirect to home.
-    if (user) {
+    if (!isUserLoading && user) {
       router.push('/home');
-    } 
-    // If there's no user and we are done loading, it means we need to sign them in.
-    else if (!isUserLoading) {
-      if (auth) {
-        initiateAnonymousSignIn(auth);
-      }
     }
-  }, [user, isUserLoading, auth, router]);
+  }, [user, isUserLoading, router]);
 
-  // While checking auth state or after initiating sign-in, show a loading spinner.
+  const onSubmit = async (data: FormValues) => {
+    if (!auth) {
+        toast({
+            title: 'Authentication service not ready',
+            description: 'Please wait a moment and try again.',
+            variant: 'destructive',
+        });
+        return;
+    }
+
+    setIsSigningIn(true);
+    try {
+        await initiateEmailSignIn(auth, data.email, data.password);
+        // The onAuthStateChanged listener in FirebaseClientProvider will handle the redirect.
+    } catch (error: any) {
+        console.error("Sign-in failed:", error);
+        toast({
+            title: 'Sign-in Failed',
+            description: error.message || 'Please check your credentials and try again.',
+            variant: 'destructive',
+        });
+        setIsSigningIn(false);
+    }
+  };
+  
+  if (isUserLoading || user) {
+      return (
+          <div className="relative flex flex-col items-center justify-center min-h-screen bg-cover bg-center text-white"
+               style={{backgroundImage: "url('https://images.pexels.com/photos/1081899/pexels-photo-1081899.jpeg')"}}>
+              <div className="absolute inset-0 bg-black/60" />
+              <div className="relative z-10 flex flex-col items-center gap-4">
+                  <Loader2 className="h-12 w-12 animate-spin" />
+                  <p className="text-lg">Loading...</p>
+              </div>
+          </div>
+      );
+  }
+
   return (
     <div
-      className="relative flex flex-col items-center justify-center min-h-screen bg-cover bg-center text-white"
+      className="relative flex flex-col items-center justify-center min-h-screen bg-cover bg-center text-white p-4"
       style={{
         backgroundImage:
           "url('https://images.pexels.com/photos/1081899/pexels-photo-1081899.jpeg')",
       }}
     >
       <div className="absolute inset-0 bg-black/60" />
-      <div className="relative z-10 flex flex-col items-center gap-4">
-        <Loader2 className="h-12 w-12 animate-spin" />
-        <p className="text-lg">Signing you in securely...</p>
-      </div>
+      <Card className="w-full max-w-sm z-10">
+        <CardHeader className="text-center">
+          <CardTitle className="text-2xl">Welcome Back</CardTitle>
+          <CardDescription>Sign in to access your health assistant</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                        <div className="relative">
+                            <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input placeholder="your@email.com" {...field} className="pl-10" />
+                        </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Password</FormLabel>
+                    <FormControl>
+                        <div className="relative">
+                            <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input type="password" placeholder="••••••••" {...field} className="pl-10" />
+                        </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button type="submit" className="w-full" disabled={isSigningIn}>
+                {isSigningIn && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Sign In
+              </Button>
+            </form>
+          </Form>
+        </CardContent>
+        <CardFooter className="flex justify-center text-xs">
+            <p>Don't have an account? <a href="#" className="text-primary hover:underline">Sign up</a></p>
+        </CardFooter>
+      </Card>
     </div>
   );
 }
