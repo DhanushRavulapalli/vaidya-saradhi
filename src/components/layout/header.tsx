@@ -52,7 +52,6 @@ const navLinks = [
   { href: "/diagnostics", label: 'Diagnostic Tests' },
   { href: "/consultation", label: 'Consult a Doctor' },
   { href: "/records", label: 'Health Records' },
-  { href: "/activity", label: 'Activity' },
   { href: "/about", label: 'About Us' },
 ];
 
