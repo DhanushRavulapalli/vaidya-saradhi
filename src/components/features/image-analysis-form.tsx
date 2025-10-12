@@ -35,6 +35,7 @@ export function ImageBasedAnalysisForm() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -123,10 +124,16 @@ export function ImageBasedAnalysisForm() {
       setCameraMode(false);
       stopCamera();
     } else {
+      setPreview(null);
+      form.setValue('photoDataUri', '', { shouldValidate: false });
       setCameraMode(true);
       await getCameraPermission();
     }
   };
+
+  const handleUploadClick = () => {
+      fileInputRef.current?.click();
+  }
 
   const onSubmit = async (data: FormValues) => {
     if (!firestore || !user) {
@@ -215,8 +222,8 @@ export function ImageBasedAnalysisForm() {
                 )}
             </div>
           ) : (
-            <label
-              htmlFor="image-upload"
+            <div
+              onClick={handleUploadClick}
               className="flex w-48 h-32 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-border p-6 text-center hover:border-primary"
             >
               {preview ? (
@@ -227,9 +234,9 @@ export function ImageBasedAnalysisForm() {
                   <span>{t('Click to upload')}</span>
                 </div>
               )}
-            </label>
+            </div>
           )}
-          <input id="image-upload" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+          <input ref={fileInputRef} id="image-upload" type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
 
           <div className="flex items-center gap-2">
             {cameraMode ? (
@@ -238,10 +245,16 @@ export function ImageBasedAnalysisForm() {
                     {t('Take Picture')}
                  </Button>
             ) : (
-                <Button type="button" variant="outline" onClick={handleToggleCameraMode}>
-                    <Video />
-                    {t('Use Camera')}
-                </Button>
+                <>
+                    <Button type="button" variant="outline" onClick={handleUploadClick}>
+                        <Upload />
+                        {t('Click to upload')}
+                    </Button>
+                    <Button type="button" variant="outline" onClick={handleToggleCameraMode}>
+                        <Video />
+                        {t('Use Camera')}
+                    </Button>
+                </>
             )}
              {cameraMode && (
                 <Button type="button" variant="ghost" size="icon" onClick={handleToggleCameraMode}>
