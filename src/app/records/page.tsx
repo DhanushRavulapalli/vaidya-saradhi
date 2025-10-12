@@ -116,7 +116,7 @@ export default function RecordsPage() {
                         ) : testReports && testReports.length > 0 ? (
                             <div className="grid gap-4 md:grid-cols-2">
                                 {testReports.map(item => {
-                                    const img = getImage("urineStrip"); // Assuming a placeholder
+                                    const img = getImage("skinRash"); // Using a generic image for the report
                                     return (
                                         <Card key={item.id}>
                                             <CardHeader>
