@@ -2,7 +2,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Stethoscope, Video, Phone, MessageSquare, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { MainLayout } from '@/components/layout/main-layout';
@@ -17,7 +16,6 @@ const mockSummary = "Patient reported symptoms of persistent cough and mild feve
 
 export function ConsultationClientPage() {
     const { t } = useTranslation();
-    const [notes, setNotes] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const { toast } = useToast();
 
@@ -29,7 +27,7 @@ export function ConsultationClientPage() {
     const handleSubmit = async () => {
         setIsLoading(true);
         try {
-            const input: SendDoctorSummaryEmailInput = { summary: mockSummary, notes };
+            const input: SendDoctorSummaryEmailInput = { summary: mockSummary, notes: '' };
             await sendDoctorSummaryEmail(input);
             toast({
                 title: "Report Submitted",
@@ -66,16 +64,6 @@ export function ConsultationClientPage() {
                             <div className="mt-2 rounded-lg border bg-secondary p-3 text-sm text-secondary-foreground">
                                 {t(mockSummary)}
                             </div>
-                        </div>
-                        <div>
-                            <Label htmlFor="notes">{t('Additional Notes (Optional)')}</Label>
-                            <Textarea 
-                                id="notes" 
-                                placeholder={t('Additional Notes Placeholder')} 
-                                className="mt-2"
-                                value={notes}
-                                onChange={(e) => setNotes(e.target.value)}
-                             />
                         </div>
                     </CardContent>
                     <CardFooter>
