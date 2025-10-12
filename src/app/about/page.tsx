@@ -22,16 +22,6 @@ export default function AboutPage() {
                             <p>{t('Mission Statement 2')}</p>
                         </CardContent>
                     </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>{t('Our Partners')}</CardTitle>
-                        </CardHeader>
-                        <CardContent className="flex flex-wrap gap-4">
-                            <div className="p-4 bg-secondary rounded-lg font-semibold">{t('Partner 1')}</div>
-                            <div className="p-4 bg-secondary rounded-lg font-semibold">{t('Partner 2')}</div>
-                            <div className="p-4 bg-secondary rounded-lg font-semibold">{t('Partner 3')}</div>
-                        </CardContent>
-                    </Card>
                 </div>
                 <Card>
                     <CardHeader>
